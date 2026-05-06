@@ -1,8 +1,8 @@
-# Vivado Design Analysis Complete Reference
+# Vivado 设计分析完整参考
 
-Full command syntax and reference tables from UG906 (v2025.2).
+来自 UG906（v2025.2）的完整命令语法和参考表。
 
-## 1. report_timing Complete Syntax
+## 1. report_timing 完整语法
 
 ```tcl
 report_timing [-from <args>] [-rise_from <args>] [-fall_from <args>]
@@ -23,34 +23,34 @@ report_timing [-from <args>] [-rise_from <args>] [-fall_from <args>]
               [-quiet] [-verbose]
 ```
 
-### Common Patterns
+### 常见模式
 ```tcl
-# Quick: 10 worst setup paths
+# 快速：10 条最差 setup 路径
 report_timing -max_paths 10 -sort_by slack
 
-# Specific path
+# 特定路径
 report_timing -from [get_cells src_reg] -to [get_cells dst_reg]
 
-# Hold analysis
+# Hold 分析
 report_timing -delay_type min -max_paths 10
 
-# Through specific net
+# 通过特定网络
 report_timing -through [get_nets critical_net]
 
-# Only paths with negative slack
+# 仅负 slack 路径
 report_timing -slack_lesser_than 0 -max_paths 100
 
-# Both setup and hold
+# 同时 setup 和 hold
 report_timing -delay_type min_max -max_paths 10
 
-# Group-specific
+# 组特定
 report_timing -group clk_100 -max_paths 20
 
-# Detailed path with input pins
+# 带输入引脚的详细路径
 report_timing -input_pins -max_paths 1
 ```
 
-## 2. report_timing_summary Syntax
+## 2. report_timing_summary 语法
 
 ```tcl
 report_timing_summary [-delay_type <arg>] [-no_detailed_paths]
@@ -68,50 +68,50 @@ report_timing_summary [-delay_type <arg>] [-no_detailed_paths]
                       [-quiet] [-verbose]
 ```
 
-**IMPORTANT:** Does NOT include bus skew constraints. Run `report_bus_skew` separately.
+**重要：** 不包括总线 skew 约束。单独运行 `report_bus_skew`。
 
-### Timing Summary Report Sections
-| Section | Contents |
-|---------|----------|
-| General Information | Design name, device, speed grade, Vivado version, Tcl options used |
-| Timer Settings | Multi-corner config, pessimism removal, flight delays, preset/clear arcs |
-| Design Timing Summary | WNS/TNS (setup), WHS/THS (hold), WPWS/TPWS (pulse width) |
-| Clock Summary | All clocks: name, period, waveform, frequency |
-| Methodology Summary | Violations from most recent report_methodology run |
-| Check Timing | Missing/incomplete constraints (no_clock, no_input_delay, etc.) |
-| Intra-Clock Paths | Worst slack per clock domain (same source and destination clock) |
-| Inter-Clock Paths | Worst slack between different clock domains |
-| Other Path Groups | User-defined path groups |
-| User Ignored Paths | Paths excluded by false_path or similar |
-| Unconstrained Paths | Paths with no timing requirement |
+### 时序汇总报告部分
+| 部分 | 内容 |
+|------|------|
+| 常规信息 | 设计名称、器件、速度等级、Vivado 版本、使用的 Tcl 选项 |
+| 计时器设置 | 多角配置、悲观主义消除、飞行延迟、preset/clear 弧 |
+| 设计时序汇总 | WNS/TNS（setup），WHS/THS（hold），WPWS/TPWS（脉冲宽度）|
+| 时钟汇总 | 所有时钟：名称、周期、波形、频率 |
+| 方法学汇总 | 最近一次 report_methodology 运行中的违规 |
+| 检查时序 | 缺失/不完整约束（no_clock、no_input_delay 等）|
+| 站内时钟路径 | 每时钟域的最差 slack（相同时钟源和目标时钟）|
+| 站间时钟路径 | 不同时钟域之间的最差 slack |
+| 其他路径组 | 用户定义的路径组 |
+| 用户忽略的路径 | 被 false_path 或类似约束排除的路径 |
+| 未约束路径 | 无时序要求的路径 |
 
-### Design Timing Summary Metrics
-| Metric | Description |
-|--------|-------------|
-| WNS (Worst Negative Slack) | Worst slack across all max delay (setup) paths |
-| TNS (Total Negative Slack) | Sum of all WNS violations per endpoint |
-| WHS (Worst Hold Slack) | Worst slack across all min delay (hold) paths |
-| THS (Total Hold Slack) | Sum of all WHS violations per endpoint |
-| WPWS (Worst Pulse Width Slack) | Worst slack for pulse width checks |
-| TPWS (Total Pulse Width Slack) | Sum of all WPWS violations per pin |
+### 设计时序汇总指标
+| 指标 | 描述 |
+|------|------|
+| WNS（最差负 Slack）| 所有最大延迟（setup）路径中最差的 slack |
+| TNS（总负 Slack）| 每个端点的所有 WNS 违规之和 |
+| WHS（最差保持 Slack）| 所有最小延迟（hold）路径中最差的 slack |
+| THS（总保持 Slack）| 每个端点的所有 WHS 违规之和 |
+| WPWS（最差脉冲宽度 Slack）| 脉冲宽度检查的最差 slack |
+| TPWS（总脉冲宽度 Slack）| 每个引脚的所有 WPWS 违规之和 |
 
-### Check Timing Categories
-| Check | Description |
-|-------|-------------|
-| `pulse_width_clock` | Clock pins with only pulse width check, no setup/hold |
-| `no_input_delay` | Non-clock input ports missing input delay constraints |
-| `no_clock` | Clock pins not reached by a defined timing clock |
-| `constant_clock` | Clock signals connected to GND/VCC/static data |
-| `unconstrained_internal_endpoints` | Path endpoints with no timing requirement |
-| `no_output_delay` | Non-clock output ports without output delay constraint |
-| `multiple_clock` | Clock pins reached by more than one timing clock |
-| `generated_clocks` | Generated clocks with master source not in same clock tree |
-| `loops` | Combinational loops (Vivado auto-breaks) |
-| `partial_input_delay` | Input ports with only min or max input delay |
-| `partial_output_delay` | Output ports with only min or max output delay |
-| `latch_loops` | Loops through latches affecting time borrowing |
+### 检查时序类别
+| 检查 | 描述 |
+|------|------|
+| `pulse_width_clock` | 仅有脉冲宽度检查、无 setup/hold 的时钟引脚 |
+| `no_input_delay` | 缺少输入延迟约束的非时钟输入端口 |
+| `no_clock` | 未被定义时序时钟到达的时钟引脚 |
+| `constant_clock` | 连接到 GND/VCC/静态数据的时钟信号 |
+| `unconstrained_internal_endpoints` | 无时序要求的路径端点 |
+| `no_output_delay` | 无输出延迟约束的非时钟输出端口 |
+| `multiple_clock` | 被多个时序时钟到达的时钟引脚 |
+| `generated_clocks` | 主源不在同一时钟树中的生成时钟 |
+| `loops` | 组合循环（Vivado 自动断开）|
+| `partial_input_delay` | 仅 min 或 max 输入延迟的输入端口 |
+| `partial_output_delay` | 仅 min 或 max 输出延迟的输出端口 |
+| `latch_loops` | 通过锁存器影响时间借用的循环 |
 
-## 3. report_qor_assessment Syntax
+## 3. report_qor_assessment 语法
 
 ```tcl
 report_qor_assessment [-max_paths <arg>]
@@ -123,16 +123,16 @@ report_qor_assessment [-max_paths <arg>]
                       [-quiet] [-verbose]
 ```
 
-### Auto-Termination Property
+### 自动终止属性
 ```tcl
-# Stop runs scoring below threshold
+# 停止低于阈值的运行
 set_property MIN_RQA_SCORE 3 [current_run]
 
-# For non-project mode, manually check:
+# 非工程模式，手动检查：
 set rqa_score [get_qor_assessment]
 ```
 
-## 4. report_qor_suggestions Syntax
+## 4. report_qor_suggestions 语法
 
 ```tcl
 report_qor_suggestions [-max_paths <arg>]
@@ -146,47 +146,47 @@ report_qor_suggestions [-max_paths <arg>]
                        [-quiet] [-verbose]
 ```
 
-### Suggestions Workflow Commands
+### 建议工作流程命令
 ```tcl
-# Generate and view suggestions
+# 生成并查看建议
 report_qor_suggestions -name qor_suggestions_1
 
-# Export suggestions to file
+# 导出建议到文件
 write_qor_suggestions suggestions.rqs
 write_qor_suggestions -strategy_dir ./ml_strategies suggestions.rqs
 write_qor_suggestions -disable_dont_touch suggestions.rqs
 
-# Import suggestions in next run
+# 在下次运行中导入建议
 read_qor_suggestions suggestions.rqs
 ```
 
-### Suggestion Categories
-| Category | Evaluates |
-|----------|-----------|
-| Clocking | Clock skew issues |
-| Congestion | Routing congestion structures |
-| Utilization | Resource usage levels |
-| Timing | Critical timing paths |
-| Netlist | DONT_TOUCH, high fanout nets |
-| XDC | Constraint issues |
-| Strategy | ML-based implementation run strategies |
+### 建议类别
+| 类别 | 评估内容 |
+|------|----------|
+| Clocking | 时钟 skew 问题 |
+| Congestion | 布线拥塞结构 |
+| Utilization | 资源使用水平 |
+| Timing | 关键时序路径 |
+| Netlist | DONT_TOUCH、高扇出网络 |
+| XDC | 约束问题 |
+| Strategy | 基于 ML 的实现运行策略 |
 
-### Suggestion Attributes
-| Attribute | Description |
-|-----------|-------------|
-| GENERATED_AT | Design stage where suggestion was created (e.g. opt_design) |
-| APPLICABLE_FOR | Stage where suggestion must be applied |
-| SOURCE | RQS file or current_run |
-| AUTOMATIC | Yes/No — whether Vivado auto-applies |
-| SUGGESTION_SCOPE | GLOBALSCOPE or OOC top module |
+### 建议属性
+| 属性 | 描述 |
+|------|------|
+| GENERATED_AT | 建议创建的设计阶段（例如 opt_design）|
+| APPLICABLE_FOR | 必须应用建议的阶段 |
+| SOURCE | RQS 文件或 current_run |
+| AUTOMATIC | Yes/No — Vivado 是否自动应用 |
+| SUGGESTION_SCOPE | GLOBALSCOPE 或 OOC 顶层模块 |
 
-## 5. report_design_analysis Complete Syntax
+## 5. report_design_analysis 完整语法
 
 ```tcl
 report_design_analysis [-name <arg>]
                        [-file <arg>] [-append]
                        [-return_string]
-                       # Timing options:
+                       # 时序选项：
                        [-timing] [-max_paths <arg>]
                        [-setup] [-hold] [-delay_type <arg>]
                        [-logic_level_distribution]
@@ -199,7 +199,7 @@ report_design_analysis [-name <arg>]
                        [-of_timing_paths <args>]
                        [-return_timing_paths]
                        [-csv <arg>]
-                       # Complexity options:
+                       # 复杂度选项：
                        [-complexity]
                        [-hierarchical_depth <arg>]
                        [-rent_greater_than <arg>]
@@ -207,123 +207,123 @@ report_design_analysis [-name <arg>]
                        [-instances_lesser_than <arg>]
                        [-av_fanout_greater_than <arg>]
                        [-bounding_boxes]
-                       # Congestion options:
+                       # 拥塞选项：
                        [-congestion]
                        [-min_congestion_level <arg>]
-                       # QoR summary:
+                       # QoR 摘要：
                        [-qor_summary]
                        [-json <arg>]
-                       # General:
+                       # 常规：
                        [-cells <args>]
                        [-disable_flight_delays]
                        [-quiet] [-verbose]
 ```
 
-### Common Patterns
+### 常见模式
 ```tcl
-# Full timing analysis (10 worst paths per group)
+# 完整时序分析（每组 10 条最差路径）
 report_design_analysis -timing -max_paths 10
 
-# Logic level distribution
+# 逻辑层级分布
 report_design_analysis -timing -logic_level_distribution
 
-# Complexity analysis
+# 复杂度分析
 report_design_analysis -complexity -hierarchical_depth 3
 
-# Congestion analysis (level 5+)
+# 拥塞分析（级别 5+）
 report_design_analysis -congestion -min_congestion_level 5
 
-# Combined timing + congestion
+# 组合时序 + 拥塞
 report_design_analysis -timing -congestion -max_paths 20
 
-# QoR summary as JSON
+# QoR 摘要为 JSON
 report_design_analysis -qor_summary -json qor_summary.json
 
-# CSV export for external tools
+# CSV 导出到外部工具
 report_design_analysis -timing -csv timing_analysis.csv
 
-# Extend analysis: show worst path to startpoint and from endpoint
+# 扩展分析：显示到起点和从终点的最差路径
 report_design_analysis -timing -extend_analysis -max_paths 10
 ```
 
-### Complexity Field Defaults
-| Option | Default Value |
-|--------|--------------|
+### 复杂度字段默认值
+| 选项 | 默认值 |
+|------|--------|
 | `-hierarchical_depth` | 2 |
 | `-rent_greater_than` | 0.6 |
 | `-instances_greater_than` | 15,000 |
 | `-instances_lesser_than` | 100,000 |
 | `-av_fanout_greater_than` | 3.0 |
 
-## 6. report_methodology Syntax
+## 6. report_methodology 语法
 
 ```tcl
 report_methodology [-name <arg>]
-                   [-cells <args>]
-                   [-checks <args>]
-                   [-file <arg>] [-append]
-                   [-return_string]
-                   [-rpx <arg>]
-                   [-quiet] [-verbose]
+                    [-cells <args>]
+                    [-checks <args>]
+                    [-file <arg>] [-append]
+                    [-return_string]
+                    [-rpx <arg>]
+                    [-quiet] [-verbose]
 ```
 
-Three check stages: RTL lint → Netlist-based → Implementation
+三个检查阶段：RTL lint → 基于网表 → 实现
 
-## 7. report_utilization Syntax
+## 7. report_utilization 语法
 
 ```tcl
 report_utilization [-name <arg>]
-                   [-cells <args>]
-                   [-exclude_cells <args>]
-                   [-pblocks <args>]
-                   [-exclude_child_pblocks]
-                   [-exclude_non_assigned]
-                   [-slr]
-                   [-packthru]
-                   [-hierarchical]
-                   [-hierarchical_depth <arg>]
-                   [-hierarchical_percentage]
-                   [-hierarchical_min_primitive_count <arg>]
-                   [-spreadsheet_table <args>]
-                   [-spreadsheet_depth <arg>]
-                   [-file <arg>] [-append]
-                   [-return_string]
-                   [-quiet] [-verbose]
+                    [-cells <args>]
+                    [-exclude_cells <args>]
+                    [-pblocks <args>]
+                    [-exclude_child_pblocks]
+                    [-exclude_non_assigned]
+                    [-slr]
+                    [-packthru]
+                    [-hierarchical]
+                    [-hierarchical_depth <arg>]
+                    [-hierarchical_percentage]
+                    [-hierarchical_min_primitive_count <arg>]
+                    [-spreadsheet_table <args>]
+                    [-spreadsheet_depth <arg>]
+                    [-file <arg>] [-append]
+                    [-return_string]
+                    [-quiet] [-verbose]
 ```
 
-### Output Sections (UltraScale/UltraScale+)
-| Section | Contents |
-|---------|----------|
-| Netlist Logic | LUT, MuxFx, Register, LUT as memory, LUT-FF pairs, Carry |
-| CLB Distribution | Slice details, LUT combining (O5/O6), control sets |
-| BLOCKRAM | BlockRAM, UltraRAM, FIFO |
-| ARITHMETIC | DSP resources |
-| I/O Resources | IOB, ISERDES, OSERDES |
-| Clocking Resources | BUFG, MMCM, PLL |
-| Device-Specific | STARTUPE2, XADC, etc. |
-| Primitive Type Count | Sorted by usage |
-| SLR Crossing Utilization | Cross-SLR resources |
+### 输出部分（UltraScale/UltraScale+）
+| 部分 | 内容 |
+|------|------|
+| Netlist Logic | LUT、MuxFx、寄存器、LUT 作为内存、LUT-FF 对、Carry |
+| CLB Distribution | Slice 细节、LUT 组合（O5/O6）、控制集 |
+| BLOCKRAM | BlockRAM、UltraRAM、FIFO |
+| ARITHMETIC | DSP 资源 |
+| I/O Resources | IOB、ISERDES、OSERDES |
+| Clocking Resources | BUFG、MMCM、PLL |
+| Device-Specific | STARTUPE2、XADC 等 |
+| Primitive Type Count | 按使用量排序 |
+| SLR Crossing Utilization | 跨 SLR 资源 |
 
-### SLR Utilization Tables (with -slr option)
-| Table | Contents |
-|-------|----------|
-| SLR Connectivity | Cross-SLR connections (TX/RX per direction) |
-| SLR Connectivity Matrix | Directional crossing counts between SLR pairs |
-| SLR CLB Logic and Dedicated Block Utilization | Per-SLR resource usage |
-| SLR IO Utilization | Per-SLR I/O usage |
+### SLR 利用率表（带 -slr 选项）
+| 表 | 内容 |
+|-----|------|
+| SLR Connectivity | 跨 SLR 连接（每方向 TX/RX）|
+| SLR Connectivity Matrix | SLR 对之间的方向性交叉计数 |
+| SLR CLB Logic and Dedicated Block Utilization | 每 SLR 资源使用 |
+| SLR IO Utilization | 每 SLR I/O 使用 |
 
-### Pblock Utilization Columns (with -pblocks option)
-| Column | Description |
-|--------|-------------|
-| Parent | Resources assigned only to the parent Pblock |
-| Child | Resources assigned only to child Pblocks |
-| Non-Assigned | Resources in the Pblock area but not assigned to parent or children |
-| Used | Total resources used in the Pblock area |
-| Fixed | Resources fixed by LOC constraints |
-| Available | Total resources in the Pblock area |
+### Pblock 利用率列（带 -pblocks 选项）
+| 列 | 描述 |
+|-----|------|
+| Parent | 仅分配给父 Pblock 的资源 |
+| Child | 仅分配给子 Pblock 的资源 |
+| Non-Assigned | 在 Pblock 区域中但未分配给父或子的资源 |
+| Used | Pblock 区域中使用的总资源 |
+| Fixed | 由 LOC 约束固定的资源 |
+| Available | Pblock 区域中的总资源 |
 | Util% | Used / Available |
 
-## 8. report_cdc Syntax
+## 8. report_cdc 语法
 
 ```tcl
 report_cdc [-name <arg>]
@@ -337,7 +337,7 @@ report_cdc [-name <arg>]
            [-quiet] [-verbose]
 ```
 
-## 9. report_bus_skew Syntax
+## 9. report_bus_skew 语法
 
 ```tcl
 report_bus_skew [-name <arg>]
@@ -349,7 +349,7 @@ report_bus_skew [-name <arg>]
                 [-quiet] [-verbose]
 ```
 
-## 10. report_drc Syntax
+## 10. report_drc 语法
 
 ```tcl
 report_drc [-name <arg>]
@@ -360,155 +360,155 @@ report_drc [-name <arg>]
            [-quiet] [-verbose]
 ```
 
-## 11. create_waiver Complete Syntax
+## 11. create_waiver 完整语法
 
 ```tcl
-# From violation objects
+# 从违规对象
 create_waiver -of_objects <violations> -description <string> [-user <name>]
 
-# From command line
+# 从命令行
 create_waiver -id <check_ID> -type <CDC|DRC|Methodology>
               -objects <objects> -string <strings>
               -description <string> [-user <name>]
 ```
 
-### Waiver Wildcards
-| Keyword | Matches |
-|---------|---------|
-| `*CELL` | Any cell |
-| `*NET` | Any net |
-| `*PIN` | Any pin |
-| `*PORT` | Any port |
-| `*SITE` | Any site |
-| `*TITLE` | Any title |
-| `*BEL` | Any BEL |
-| `*PKGBANK` | Any package bank |
-| `*CLKREGION` | Any clock region |
-| `*CLOCK` | Any clock |
-| `*PBLOCK` | Any Pblock |
-| `*` | Any string |
+### 豁免通配符
+| 关键字 | 匹配 |
+|--------|------|
+| `*CELL` | 任何单元 |
+| `*NET` | 任何网络 |
+| `*PIN` | 任何引脚 |
+| `*PORT` | 任何端口 |
+| `*SITE` | 任何站点 |
+| `*TITLE` | 任何标题 |
+| `*BEL` | 任何 BEL |
+| `*PKGBANK` | 任何封装 bank |
+| `*CLKREGION` | 任何时钟区域 |
+| `*CLOCK` | 任何时钟 |
+| `*PBLOCK` | 任何 Pblock |
+| `*` | 任何字符串 |
 
-### Waiver Management
+### 豁免管理
 ```tcl
 get_waivers [-type <CDC|DRC|Methodology>] [-filter <expr>]
 delete_waivers [<waivers>]
 write_waivers <filename>
-# Import: read_xdc <filename> or source <filename>
+# 导入：read_xdc <filename> 或 source <filename>
 ```
 
-## 12. Dataflow Analysis Commands
+## 12. 数据流分析命令
 
 ```tcl
-# Create simplified netlist for dataflow analysis
-create_dataflow_design -min_bus_width <value>   ;# default: 16
+# 创建简化的网表用于数据流分析
+create_dataflow_design -min_bus_width <value>   ;# 默认：16
 
-# Extract dataflow paths
+# 提取数据流路径
 get_dataflow_paths [-from <cells>] [-to <cells>] [-through <cells>]
-                   [-max_depth <integer>]    ;# default: 10
-                   [-max_paths <integer>]    ;# default: 100
-                   [-min_width <integer>]    ;# default: 1
+                   [-max_depth <integer>]    ;# 默认：10
+                   [-max_paths <integer>]    ;# 默认：100
+                   [-min_width <integer>]    ;# 默认：1
 ```
 
-## 13. Message Configuration
+## 13. 消息配置
 
 ```tcl
-# Change message severity
+# 更改消息严重性
 set_msg_config -id <msg_id> -new_severity <severity>
 
-# Example: Promote to critical warning
+# 示例：提升为关键警告
 set_msg_config -id "Common 17-81" -new_severity "CRITICAL WARNING"
 
-# Suppress message
+# 抑制消息
 set_msg_config -id <msg_id> -suppress
 ```
 
-## 14. Clock Phase Shift Device Defaults
+## 14. 时钟相移器件默认值
 
-| Device Family | Default PHASESHIFT_MODE | Phase Shift Modeling |
-|--------------|------------------------|---------------------|
-| 7 Series | WAVEFORM | Clock waveform edge modification |
-| UltraScale | WAVEFORM | Clock waveform edge modification |
-| UltraScale+ | LATENCY | MMCM/PLL insertion delay |
-| Versal | LATENCY | MMCM/PLL insertion delay |
+| 器件系列 | 默认 PHASESHIFT_MODE | 相移建模 |
+|----------|------------------------|----------|
+| 7 Series | WAVEFORM | 时钟波形边沿修改 |
+| UltraScale | WAVEFORM | 时钟波形边沿修改 |
+| UltraScale+ | LATENCY | MMCM/PLL 插入延迟 |
+| Versal | LATENCY | MMCM/PLL 插入延迟 |
 
 ```tcl
-# Override phase shift mode
+# 覆盖相移模式
 set_property PHASESHIFT_MODE {WAVEFORM|LATENCY} [get_cells mmcm_inst]
 ```
 
-## 15. QoR Assessment Score Reference
+## 15. QoR 评估分数参考
 
-| Score | Meaning | Typical Action |
-|-------|---------|---------------|
-| 1 | Design will likely NOT complete implementation | Major RTL redesign, reduce utilization |
-| 2 | Design will complete but NOT meet timing | Significant optimization, strategy changes |
-| 3 | Design will likely NOT meet timing | Targeted fixes, try alternative strategies |
-| 4 | Design will likely meet timing | Minor constraint/strategy adjustments |
-| 5 | Design will meet timing | Proceed to bitstream |
+| 分数 | 含义 | 典型操作 |
+|------|------|----------|
+| 1 | 设计可能无法完成实现 | 主要 RTL 重新设计，减少利用率 |
+| 2 | 设计将完成但无法满足时序 | 显著优化，策略更改 |
+| 3 | 设计可能无法满足时序 | 针对性修复，尝试替代策略 |
+| 4 | 设计可能满足时序 | 轻微约束/策略调整 |
+| 5 | 设计将满足时序 | 继续生成比特流 |
 
-### Assessment Categories
-| Category | Checks | Threshold Behavior |
-|----------|--------|--------------------|
-| Utilization | Device/SLR/Pblock resource levels | REVIEW if exceeded |
-| Netlist | DONT_TOUCH, high fanout > 10K | REVIEW if present |
-| Clocking | Setup/hold clock skew | REVIEW if excessive |
-| Congestion | Routing congestion structures | REVIEW if level >= 5 |
-| Timing | WNS/TNS/WHS/THS, net/LUT budget | REVIEW if negative |
+### 评估类别
+| 类别 | 检查 | 阈值行为 |
+|------|------|----------|
+| Utilization | 器件/SLR/Pblock 资源水平 | 超出则 REVIEW |
+| Netlist | DONT_TOUCH，高扇出 > 10K | 存在则 REVIEW |
+| Clocking | Setup/hold 时钟 skew | 过度则 REVIEW |
+| Congestion | 布线拥塞结构 | 级别 >= 5 则 REVIEW |
+| Timing | WNS/TNS/WHS/THS，网络/LUT 预算 | 负值则 REVIEW |
 
-### ML Strategy Availability Requirements
-- opt_design directive: Default or Explore
-- All implementation directives: consistently Default or Explore (no mixing)
-- phys_opt_design: must be enabled
-- Design must be fully routed
-- Target device: UltraScale or UltraScale+ only
+### ML 策略可用性要求
+- opt_design 指令：Default 或 Explore
+- 所有实现指令：一致 Default 或 Explore（不混合）
+- phys_opt_design：必须启用
+- 设计必须完全布线
+- 目标器件：仅 UltraScale 或 UltraScale+
 
-## 16. CDC Rules Priority (Partial)
+## 16. CDC 规则优先级（部分）
 
-| Rule | Description | Severity | Safety |
-|------|-------------|----------|--------|
-| CDC-18 | Synchronized with HARD_SYNC | Info | Safe |
-| CDC-13 | 1-bit CDC on non-FD primitive | Critical | Unsafe |
-| CDC-14 | Multi-bit CDC on non-FD primitive | Critical | Unsafe |
-| CDC-17 | MUX Hold Type | Warning | Safe |
-| CDC-16 | MUX Type | Warning | Safe |
+| 规则 | 描述 | 严重性 | 安全性 |
+|------|------|--------|--------|
+| CDC-18 | 使用 HARD_SYNC 同步 | Info | Safe |
+| CDC-13 | 非 FD 原语上的 1 位 CDC | Critical | Unsafe |
+| CDC-14 | 非 FD 原语上的多位 CDC | Critical | Unsafe |
+| CDC-17 | MUX 保持类型 | Warning | Safe |
+| CDC-16 | MUX 类型 | Warning | Safe |
 
-## 17. Predefined Report Strategies
+## 17. 预定义报告策略
 
-| Strategy Name | Stage | Reports Included |
-|--------------|-------|-----------------|
-| Vivado Synthesis Default Reports | Synthesis | Utilization only |
-| Vivado Implementation Default Reports | Implementation | Standard set |
-| UltraFast Design Methodology Reports | Implementation | Methodology compliance |
-| Performance Explore Reports | Implementation | Timing exploration |
-| Timing Closure Reports | Implementation | Detailed timing analysis |
-| No Reports | Both | None |
+| 策略名称 | 阶段 | 包含的报告 |
+|----------|------|------------|
+| Vivado 综合默认报告 | 综合 | 仅利用率 |
+| Vivado 实现默认报告 | 实现 | 标准集 |
+| UltraFast 设计方法学报告 | 实现 | 方法学符合性 |
+| Performance Explore 报告 | 实现 | 时序探索 |
+| 时序收敛报告 | 实现 | 详细时序分析 |
+| 无报告 | 两者 | 无 |
 
-## 18. Timer Settings Reference
+## 18. 计时器设置参考
 
-| Setting | Description | Default |
-|---------|-------------|---------|
-| Enable Multi-Corner Analysis | Timing analysis for all configured corners | Yes |
-| Enable Pessimism Removal | Remove clock skew at common node | Yes (always keep enabled) |
-| Enable Input Delay Default Clock | Apply null input delay to unconstrained input ports | No |
-| Enable Preset / Clear Arcs | Timing through async control pins | No |
-| Disable Flight Delays | Exclude package delays from I/O timing | No |
+| 设置 | 描述 | 默认 |
+|------|------|------|
+| Enable Multi-Corner Analysis | 所有配置角 的时序分析 | Yes |
+| Enable Pessimism Removal | 消除公共节点处的时钟 skew | Yes（始终保持启用）|
+| Enable Input Delay Default Clock | 对未约束输入端口应用空输入延迟 | No |
+| Enable Preset / Clear Arcs | 通过异步控制引脚的时序 | No |
+| Disable Flight Delays | 从 I/O 时序中排除封装延迟 | No |
 
-### Multi-Corner Delay Types
-| Value | Description |
-|-------|-------------|
-| `none` | Disable timing for that corner |
-| `max` | Setup and recovery checks (max delay) |
-| `min` | Hold and removal checks (min delay) |
-| `min_max` | Both min and max delays (recommended) |
+### 多角延迟类型
+| 值 | 描述 |
+|-----|------|
+| `none` | 禁用该角的时序 |
+| `max` | Setup 和 recovery 检查（最大延迟）|
+| `min` | Hold 和 removal 检查（最小延迟）|
+| `min_max` | 最小和最大延迟（推荐）|
 
-### Interconnect Delay Model (set_delay_model)
-| Mode | Description | Used For |
-|------|-------------|----------|
-| Estimated | Based on ideal placement, driver characteristics, fanout | Post-synthesis |
-| Actual | Real hardware delay from routed nets | Post-implementation |
-| None | All net delays set to zero | Logic-only analysis |
+### 互连延迟模型（set_delay_model）
+| 模式 | 描述 | 用于 |
+|------|------|------|
+| Estimated | 基于理想布局、驱动器特性、扇出 | 综合后 |
+| Actual | 来自布线网络的真实硬件延迟 | 实现后 |
+| None | 所有网络延迟设置为零 | 仅逻辑分析 |
 
-## 19. report_slr_crossing Syntax
+## 19. report_slr_crossing 语法
 
 ```tcl
 report_slr_crossing [-cells <args>]
@@ -519,11 +519,11 @@ report_slr_crossing [-cells <args>]
                     [-quiet] [-verbose]
 ```
 
-### Common Patterns
+### 常见模式
 ```tcl
-# Nets with fanout > 100, limited to 20 nets
+# 扇出 > 100 的网络，限制为 20 条
 report_slr_crossing -fanout_greater_than 100 -max_nets 20
 
-# Scoped to specific cells
+# 限定到特定单元
 report_slr_crossing -cells [get_cells [list cellA cellB]]
 ```

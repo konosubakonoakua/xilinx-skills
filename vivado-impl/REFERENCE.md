@@ -1,8 +1,8 @@
-# Vivado Implementation Complete Reference
+# Vivado 实现完整参考
 
-Full command syntax, property tables, and advanced flows from UG904 (v2025.2).
+来自 UG904（v2025.2）的完整命令语法、属性表和高级流程。
 
-## 1. Complete Command Syntax
+## 1. 完整命令语法
 
 ### opt_design
 ```tcl
@@ -15,14 +15,14 @@ opt_design [-retarget] [-propconst] [-sweep] [-bram_power_opt] [-remap]
            [-property_opt_only] [-quiet] [-verbose]
 ```
 
-### place_design (7 Series / UltraScale)
+### place_design（7 Series / UltraScale）
 ```tcl
 place_design [-directive <arg>] [-no_timing_driven] [-timing_summary]
              [-unplace] [-post_place_opt] [-no_psip] [-sll_align_opt]
              [-no_bufg_opt] [-ultrathreads] [-quiet] [-verbose]
 ```
 
-### place_design (Versal)
+### place_design（Versal）
 ```tcl
 place_design [-directive <arg>] [-subdirective <args>] [-no_timing_driven]
              [-timing_summary] [-unplace] [-no_psip] [-no_noc_opt]
@@ -60,32 +60,32 @@ route_design [-unroute] [-release_memory] [-nets <args>]
 ```tcl
 power_opt_design [-quiet] [-verbose]
 
-# Control scope
+# 控制范围
 set_power_opt [-include_cells <args>] [-exclude_cells <args>]
-              [-clocks <args>] [-cell_types <args>] [-quiet] [-verbose]
+               [-clocks <args>] [-cell_types <args>] [-quiet] [-verbose]
 ```
 
 ---
 
-## 2. opt_design Property-Based Optimization
+## 2. opt_design 基于属性的优化
 
-| Property | Set On | Description |
-|----------|--------|-------------|
-| `MUXF_REMAP` | MUXF cells | TRUE → convert MUXF to LUTs |
-| `CARRY_REMAP` | CARRY cells | Integer → max carry chain length to convert to LUTs |
-| `SRL_TO_REG` | SRL cells | TRUE → convert SRL to register chain |
-| `REG_TO_SRL` | Register cells | TRUE → convert register chain to SRL |
-| `SRL_STAGES_TO_REG_INPUT` | SRL cells | 1 = pull register from SRL input; -1 = push register into SRL input |
-| `SRL_STAGES_TO_REG_OUTPUT` | SRL cells | 1 = pull register from SRL output; -1 = push register into SRL output |
-| `LUT_REMAP` | LUT cells | TRUE → collapse cascaded LUTs |
-| `CONTROL_SET_REMAP` | Register cells | ENABLE/RESET/ALL/NONE → remap control signals to D-input |
-| `EQUIVALENT_DRIVER_OPT` | Register cells | MERGE/KEEP → force/prevent equivalent driver merging |
-| `CLOCK_BUFFER_TYPE` | Nets | BUFG/BUFGCE/NONE → insert/suppress clock buffer |
-| `LUT_DECOMPOSE` | LUT5/LUT6 cells | TRUE → decompose to reduce congestion |
+| 属性 | 设置于 | 描述 |
+|------|--------|------|
+| `MUXF_REMAP` | MUXF 单元 | TRUE → 将 MUXF 转换为 LUT |
+| `CARRY_REMAP` | CARRY 单元 | 整数 → 要转换为 LUT 的最大进位链长度 |
+| `SRL_TO_REG` | SRL 单元 | TRUE → 将 SRL 转换为寄存器链 |
+| `REG_TO_SRL` | 寄存器单元 | TRUE → 将寄存器链转换为 SRL |
+| `SRL_STAGES_TO_REG_INPUT` | SRL 单元 | 1 = 从 SRL 输入拉出寄存器；-1 = 推入 SRL 输入 |
+| `SRL_STAGES_TO_REG_OUTPUT` | SRL 单元 | 1 = 从 SRL 输出拉出寄存器；-1 = 推入 SRL 输出 |
+| `LUT_REMAP` | LUT 单元 | TRUE → 折叠级联 LUT |
+| `CONTROL_SET_REMAP` | 寄存器单元 | ENABLE/RESET/ALL/NONE → 重映射控制信号到 D 输入 |
+| `EQUIVALENT_DRIVER_OPT` | 寄存器单元 | MERGE/KEEP → 强制/防止等效驱动器合并 |
+| `CLOCK_BUFFER_TYPE` | 网络 | BUFG/BUFGCE/NONE → 插入/抑制时钟缓冲器 |
+| `LUT_DECOMPOSE` | LUT5/LUT6 单元 | TRUE → 分解以减少拥塞 |
 
-### OPT_MODIFIED Values
-| opt_design Option | OPT_MODIFIED Value |
-|-------------------|-------------------|
+### OPT_MODIFIED 值
+| opt_design 选项 | OPT_MODIFIED 值 |
+|-----------------|-----------------|
 | `-bufg_opt` | BUFG_OPT |
 | `-carry_remap` | CARRY_REMAP |
 | `-control_set_merge` | CONTROL_SET_MERGE |
@@ -102,85 +102,85 @@ set_power_opt [-include_cells <args>] [-exclude_cells <args>]
 | `-shift_register_opt` | SHIFT_REGISTER_OPT |
 | `-sweep` | SWEEP |
 
-### SRL Remap Modes
+### SRL 重映射模式
 ```tcl
-# Convert small SRLs to registers (depth ≤ N)
+# 将小 SRL 转换为寄存器（深度 ≤ N）
 opt_design -srl_remap_modes {{max_depth_srl_to_ffs <depth>}}
 
-# Convert large register chains to SRLs (depth ≥ N)
+# 将大寄存器链转换为 SRL（深度 ≥ N）
 opt_design -srl_remap_modes {{min_depth_ffs_to_srl <depth>}}
 
-# Auto-balance by utilization target (0-100%)
+# 按利用率目标自动平衡（0-100%）
 opt_design -srl_remap_modes {{target_ff_util <ff%> target_lutram_util <lutram%>}}
 ```
 
 ---
 
-## 3. PSIP (Physical Synthesis in Placer) Optimizations
+## 3. PSIP（布局器中的物理综合）优化
 
-| Optimization | Applied to | PHYS_OPT_MODIFIED Value |
-|-------------|-----------|------------------------|
-| Autopipeline Insertion | Nets | AUTOPIPELINE |
-| Block RAM Register Opt | Cells | BRAM_REGISTER_OPT |
-| Control Set Optimization | Cells | CONTROL_SET_OPT |
-| Critical Cell Optimization | Cells | CRITICAL_CELL_OPT |
-| DSP Register Optimization | Cells | DSP_REGISTER_OPT |
-| Equivalent Driver Rewire | Nets | EQU_REWIRE_OPT |
-| Fanout Optimization | Nets | FANOUT_OPT |
-| Neg-Edge Register Insertion | Cells | INSERT_NEGEDGE |
-| Placement Optimization | Cells | PLACEMENT_OPT |
-| Property-Based Retiming | Cells | RETIMING |
-| Shift Register Optimization | Cells | SHIFT_REGISTER_OPT |
-| Shift Register to Pipeline | Cells | SHIFT_REGISTER_TO_PIPELINE |
-| SLR Crossing Optimization | Cells | SLR_CROSSING_OPT |
-| URAM Register Optimization | Cells | URAM_REGISTER_OPT |
-| Very High Fanout Optimization | Nets | FANOUT_OPT |
+| 优化 | 应用于 | PHYS_OPT_MODIFIED 值 |
+|------|--------|---------------------|
+| 自动流水线插入 | 网络 | AUTOPIPELINE |
+| Block RAM 寄存器优化 | 单元 | BRAM_REGISTER_OPT |
+| 控制集优化 | 单元 | CONTROL_SET_OPT |
+| 关键单元优化 | 单元 | CRITICAL_CELL_OPT |
+| DSP 寄存器优化 | 单元 | DSP_REGISTER_OPT |
+| 等效驱动器重连 | 网络 | EQU_REWIRE_OPT |
+| 扇出优化 | 网络 | FANOUT_OPT |
+| 负边沿寄存器插入 | 单元 | INSERT_NEGEDGE |
+| 布局优化 | 单元 | PLACEMENT_OPT |
+| 基于属性的重定时 | 单元 | RETIMING |
+| 移位寄存器优化 | 单元 | SHIFT_REGISTER_OPT |
+| 移位寄存器转流水线 | 单元 | SHIFT_REGISTER_TO_PIPELINE |
+| SLR 交叉优化 | 单元 | SLR_CROSSING_OPT |
+| URAM 寄存器优化 | 单元 | URAM_REGISTER_OPT |
+| 极高扇出优化 | 网络 | FANOUT_OPT |
 
-### PSIP-Related Properties
-| Property | Description |
-|----------|-------------|
-| `FORCE_MAX_FANOUT` | Force replication regardless of slack |
-| `MAX_FANOUT_MODE` | CLOCK_REGION / SLR / MACRO — replicate by physical region |
-| `PSIP_RETIMING_FORWARD` | TRUE → forward retiming in PSIP |
-| `PSIP_RETIMING_BACKWARD` | TRUE → backward retiming in PSIP |
-| `PHYS_SRL2PIPELINE` | TRUE → enable SRL to pipeline optimization |
-| `USER_SLL_REG` | TRUE → guide SLR crossing FF optimization |
-
----
-
-## 4. phys_opt_design Post-Place vs Post-Route Defaults
-
-| Optimization | post-place valid | post-place default | post-route valid | post-route default |
-|-------------|-----------------|-------------------|-----------------|-------------------|
-| Critical Cell | Y (US/US+) | Y | Y (US/US+) | N |
-| Fanout | Y (US/US+) | Y | N | N/A |
-| Very High Fanout | Y (US/US+) | Y | N | N/A |
-| Interconnect Retime | Y (Versal) | Y | Y (Versal) | Y |
-| Critical Cell Group | Y (Versal) | Y | Y (Versal) | N |
-| Clock | Y (Versal) | Y | Y | Y |
-| DSP Register | Y | Y | N | N/A |
-| BRAM Register | Y | Y | N | N/A |
-| URAM Register | Y | Y | N | N/A |
-| Shift Register | Y | Y | N | N/A |
-| Critical Pin | Y | Y | Y | Y |
-| LUT Restructure | Y | Y | Y | N |
-| Single LUT | Y (Versal) | Y | Y (Versal) | Y |
-| LUT Cascade | Y (Versal) | Y | Y (Versal) | N |
-| Placement | Y (US/US+) | Y | Y (US/US+) | Y |
-| Routing | N | N/A | Y | Y |
-| BRAM Enable | Y (US/US+) | N | N | N/A |
-| Hold-Fixing | Y | N | Y | N |
-| Neg-Edge FF Insert | Y (US/US+) | N | N | N/A |
-| Laguna Hold-Fix | N | N/A | Y (US/US+) | N |
-| Forced Net Replication | Y (Versal) | N | N | N/A |
-| SLR-Crossing | Y (US/US+) | Y | Y (US/US+) | Y |
-| Equ Driver Rewire | Y (Versal) | N | N | N/A |
+### PSIP 相关属性
+| 属性 | 描述 |
+|------|------|
+| `FORCE_MAX_FANOUT` | 无论 slack 如何，强制复制 |
+| `MAX_FANOUT_MODE` | CLOCK_REGION / SLR / MACRO — 按物理区域复制 |
+| `PSIP_RETIMING_FORWARD` | TRUE → 在 PSIP 中向前重定时 |
+| `PSIP_RETIMING_BACKWARD` | TRUE → 在 PSIP 中向后重定时 |
+| `PHYS_SRL2PIPELINE` | TRUE → 启用 SRL 转流水线优化 |
+| `USER_SLL_REG` | TRUE → 引导 SLR 交叉 FF 优化 |
 
 ---
 
-## 5. Incremental Implementation Reference
+## 4. phys_opt_design 布局后 vs 布线后默认值
 
-### read_checkpoint -incremental Full Syntax
+| 优化 | 布局后有效 | 布局后默认 | 布线后有效 | 布线后默认 |
+|------|-----------|-----------|-----------|-----------|
+| 关键单元 | Y（US/US+）| Y | Y（US/US+）| N |
+| 扇出 | Y（US/US+）| Y | N | N/A |
+| 极高扇出 | Y（US/US+）| Y | N | N/A |
+| 互连重定时 | Y（Versal）| Y | Y（Versal）| Y |
+| 关键单元组 | Y（Versal）| Y | Y（Versal）| N |
+| 时钟 | Y（Versal）| Y | Y | Y |
+| DSP 寄存器 | Y | Y | N | N/A |
+| BRAM 寄存器 | Y | Y | N | N/A |
+| URAM 寄存器 | Y | Y | N | N/A |
+| 移位寄存器 | Y | Y | N | N/A |
+| 关键引脚 | Y | Y | Y | Y |
+| LUT 重构 | Y | Y | Y | N |
+| 单 LUT | Y（Versal）| Y | Y（Versal）| Y |
+| LUT 级联 | Y（Versal）| Y | Y（Versal）| N |
+| 布局 | Y（US/US+）| Y | Y（US/US+）| Y |
+| 布线 | N | N/A | Y | Y |
+| BRAM 使能 | Y（US/US+）| N | N | N/A |
+| Hold 修复 | Y | N | Y | N |
+| 负边沿 FF 插入 | Y（US/US+）| N | N | N/A |
+| Laguna Hold 修复 | N | N/A | Y（US/US+）| N |
+| 强制网络复制 | Y（Versal）| N | N | N/A |
+| SLR 交叉 | Y（US/US+）| Y | Y（US/US+）| Y |
+| 等效驱动器重连 | Y（Versal）| N | N | N/A |
+
+---
+
+## 5. 增量实现参考
+
+### read_checkpoint -incremental 完整语法
 ```tcl
 read_checkpoint -incremental [-directive <arg>] [-auto_incremental]
                 [-force_incr] [-fix_objects <cell_objects>]
@@ -188,24 +188,24 @@ read_checkpoint -incremental [-directive <arg>] [-auto_incremental]
                 [-quiet] [-verbose] <file>
 ```
 
-### Incremental Directives
-| Directive | Timing Target | Reuse Strategy |
-|-----------|--------------|----------------|
-| `RuntimeOptimized` | Same as reference WNS | Max reuse (default) |
-| `TimingClosure` | Rip up failing paths | Aggressive optimization |
-| `Quick` | No timer | Fastest, needs WNS > 1.0 ns |
+### 增量指令
+| 指令 | 时序目标 | 重用策略 |
+|------|----------|----------|
+| `RuntimeOptimized` | 与参考 WNS 相同 | 最大重用（默认）|
+| `TimingClosure` | 拆除失败路径 | 激进优化 |
+| `Quick` | 无计时器 | 最快，需要 WNS > 1.0 ns |
 
-### report_incremental_reuse Sections
-1. **Flow Summary** — Synthesis flow, Auto Incremental, Directive, Target WNS, QoR Suggestions
-2. **Reuse Summary** — Cells/Nets/Pins/Ports matched%, initial reuse%, current reuse%, fixed%
-3. **Reference Checkpoint Info** — DCP location, Vivado version, recorded WNS/WHS
-4. **Comparison with Reference Run** — WNS and runtime at each stage
-5. **Optimization Comparison** — iphys_opt_design replay reused/not reused counts
-6. **Command Comparison** — Side-by-side command lists
+### report_incremental_reuse 部分
+1. **流程摘要** — 综合流程、自动增量、指令、目标 WNS、QoR 建议
+2. **重用摘要** — 单元/网络/引脚/端口 匹配%、初始重用%、当前重用%、固定%
+3. **参考检查点信息** — DCP 位置、Vivado 版本、记录的 WNS/WHS
+4. **与参考运行比较** — WNS 和各阶段运行时间
+5. **优化比较** — iphys_opt_design 重放重用/未重用计数
+6. **命令比较** — 并排命令列表
 
-### Auto Incremental Script Pattern
+### 自动增量脚本模式
 ```tcl
-# After routing, check if checkpoint is good enough to be reference
+# 布线后，检查检查点是否足够好作为参考
 if {[get_property SLACK [get_timing_path]] > -0.250} {
     file copy -force <postroute>.dcp <reference>.dcp
 }
@@ -213,17 +213,17 @@ if {[get_property SLACK [get_timing_path]] > -0.250} {
 
 ---
 
-## 6. Congestion Analysis
+## 6. 拥塞分析
 
-### Congestion Level Meaning
-| Level | Window Size | Severity |
-|-------|------------|----------|
-| 1 | 1x1 tiles | Minimal |
-| 3 | 4x4 tiles | Low |
-| 5 | 32x32 tiles | **Warning** — timing impact expected |
-| 8+ | 256x256+ tiles | **Critical** — router early exit |
+### 拥塞级别含义
+| 级别 | 窗口大小 | 严重性 |
+|------|----------|--------|
+| 1 | 1x1 tiles | 极小 |
+| 3 | 4x4 tiles | 低 |
+| 5 | 32x32 tiles | **警告** — 预期时序影响 |
+| 8+ | 256x256+ tiles | **关键** — 路由器提前退出 |
 
-### Congestion Report Format
+### 拥塞报告格式
 ```
 INFO: [Route 35-449] Initial Estimated Congestion
        | Global Congestion | Long Congestion  | Short Congestion
@@ -234,27 +234,27 @@ Direction| Size | % Tiles  | Size | % Tiles  | Size | % Tiles
   WEST  |  8x8 |   0.18   |  8x8 |   0.09   | 16x16|   0.50
 ```
 
-### Router Struggle Symptoms
-- Excessive runtimes (hours per iteration)
-- Large number of overlaps (hundreds/thousands)
-- Setup/hold slacks becoming progressively worse
-- Congestion level ≥ 5 warning
-- `tight_setup_hold_pins.txt` file generated
+### 路由器挣扎症状
+- 过度运行时间（每次迭代数小时）
+- 大量重叠（数百/数千）
+- Setup/hold slack 逐渐恶化
+- 拥塞级别 ≥ 5 警告
+- 生成 `tight_setup_hold_pins.txt` 文件
 
 ---
 
-## 7. Interactive Physical Optimization (iphys_opt_design)
+## 7. 交互式物理优化（iphys_opt_design）
 
-### Write Optimizations to Script
+### 将优化写入脚本
 ```tcl
-# Save phys_opt_design changes
+# 保存 phys_opt_design 更改
 write_iphys_opt_tcl [-place] [-quiet] [-verbose] <output_file>
-# -place: include placement info for replay after placement
+# -place：包含布局信息以便布局后重放
 ```
 
-### Read and Replay
+### 读取和重放
 ```tcl
-# Replay before placement (retrofit flow)
+# 布局前重放（改装流程）
 read_iphys_opt_tcl [-fanout_opt] [-critical_cell_opt] [-replicate_cell]
                    [-placement_opt] [-restruct_opt] [-forward_retime]
                    [-backward_retime] [-dsp_register_opt] [-bram_register_opt]
@@ -266,17 +266,17 @@ read_iphys_opt_tcl [-fanout_opt] [-critical_cell_opt] [-replicate_cell]
                    [-slr_crossing_opt] [-quiet] [-verbose] [<input>]
 ```
 
-### Two Flows
+### 两种流程
 
-**Retrofit Flow (before placement):**
-1. Original run: opt_design → place_design → phys_opt_design → write_iphys_opt_tcl
-2. Replay run: opt_design → read_iphys_opt_tcl → place_design → phys_opt_design
+**改装流程（布局前）：**
+1. 原始运行：opt_design → place_design → phys_opt_design → write_iphys_opt_tcl
+2. 重放运行：opt_design → read_iphys_opt_tcl → place_design → phys_opt_design
 
-**Repeat Flow (after placement):**
-1. Original run: opt_design → place_design → phys_opt_design → write_iphys_opt_tcl -place
-2. Replay run: opt_design → place_design → read_iphys_opt_tcl -place → phys_opt_design
+**重复流程（布局后）：**
+1. 原始运行：opt_design → place_design → phys_opt_design → write_iphys_opt_tcl -place
+2. 重放运行：opt_design → place_design → read_iphys_opt_tcl -place → phys_opt_design
 
-### iphys_opt_design Command
+### iphys_opt_design 命令
 ```tcl
 iphys_opt_design [-fanout_opt] [-critical_cell_opt] [-replicate_cell]
                  [-reconnect] [-placement_opt] [-forward_retime]
@@ -294,45 +294,45 @@ iphys_opt_design [-fanout_opt] [-critical_cell_opt] [-replicate_cell]
 
 ---
 
-## 8. ECO (Engineering Change Order) Flow
+## 8. ECO（工程变更单）流程
 
-### Basic ECO Pattern
+### 基本 ECO 模式
 ```tcl
-# Open routed checkpoint
+# 打开已布线的检查点
 open_checkpoint post_route.dcp
 
-# Make netlist changes
+# 进行网表更改
 create_cell -reference LUT2 new_lut
 create_net new_net
 connect_net -net new_net -objects {new_lut/O existing_cell/I0}
 
-# Place new cells
+# 布局新单元
 place_cell new_lut SLICE_X10Y20/A6LUT
 
-# Route with ECO mode
+# 用 ECO 模式布线
 route_design -eco
-# Or finalize partial routes
+# 或完成部分路由
 route_design -finalize
 
-# Verify
+# 验证
 report_route_status
 report_timing_summary
 ```
 
-### ECO with Incremental Implementation
+### 增量实现配合 ECO
 ```tcl
-# After ECO changes, use -eco for faster routing
+# ECO 更改后，使用 -eco 更快布线
 route_design -eco
-# For UltraScale+ with register changes
+# 对于 UltraScale+ 带寄存器更改
 route_design -finalize
 ```
 
-## QoR Suggestions — RTL Optimization Examples (UG906)
+## QoR 建议 — RTL 优化示例（UG906）
 
-Before/after RTL examples from `report_qor_suggestions` in `examples/ug906/`. Read the specific before/after pair when the user encounters these RQS IDs.
+来自 `examples/ug906/` 中 `report_qor_suggestions` 的前后 RTL 示例。当用户遇到这些 RQS ID 时，读取特定的前后对比。
 
-| RQS ID | Files | Problem | Fix |
-|--------|-------|---------|-----|
-| TIMING-201 | `TIMING-201/before/single_sdp_ram.sv` → `after/single_sdp_ram.sv` | RAM LOW_LATENCY → long clock-to-out | Change to HIGH_PERFORMANCE, enable output register |
-| TIMING-202 | `TIMING-202/before/wide_mulitplier.sv` → `after/wide_mulitplier.sv` | Wide multiplier critical path | Add pipeline register stages |
-| UTIL-203 | `UTIL-203/before/sp_rom.v` → `after/sp_rom.sv` | Wide/shallow ROM uses excess LUTs | Restructure to narrow/deep ROM for BRAM inference |
+| RQS ID | 文件 | 问题 | 修复 |
+|--------|------|------|------|
+| TIMING-201 | `TIMING-201/before/single_sdp_ram.sv` → `after/single_sdp_ram.sv` | RAM LOW_LATENCY → 长时钟到输出 | 改为 HIGH_PERFORMANCE，启用输出寄存器 |
+| TIMING-202 | `TIMING-202/before/wide_mulitplier.sv` → `after/wide_mulitplier.sv` | 宽乘法器关键路径 | 添加流水线寄存器级 |
+| UTIL-203 | `UTIL-203/before/sp_rom.v` → `after/sp_rom.sv` | 宽/浅 ROM 使用过多 LUT | 重构为窄/深 ROM 以推断 BRAM |

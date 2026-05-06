@@ -1,79 +1,79 @@
 ---
 name: vitis-hls-synthesis
-description: Vitis HLS synthesis assistant for C/C++ to RTL conversion. Covers kernel development, pragma optimization, interface configuration, and synthesis report analysis. For post-synthesis implementation use vivado-impl, for timing analysis use vivado-analysis, for hardware debug use vivado-debug.
+description: Vitis HLS 综合助手，用于 C/C++ 到 RTL 转换。涵盖内核开发、pragma 优化、接口配置和综合报告分析。综合后实现使用 vivado-impl，时序分析使用 vivado-analysis，硬件调试使用 vivado-debug。
 ---
 
-# Vitis HLS Synthesis Development Assistant
+# Vitis HLS 综合开发助手
 
-This skill helps you efficiently perform FPGA high-level synthesis development in the Vitis HLS environment. For complete syntax reference, see [REFERENCE.md](./REFERENCE.md).
+此技能帮助您在 Vitis HLS 环境中高效进行 FPGA 高层次综合开发。完整语法参考请参阅 [REFERENCE.md](./REFERENCE.md)。
 
-## When to Use This Skill
-- Need to write or optimize C/C++ HLS kernel code
-- Need to add pragma optimization instructions (pipeline, unroll, dataflow, array_partition, etc.)
-- Need to configure synthesis constraint files (.cfg)
-- Need to run Vitis HLS synthesis commands
-- Need to analyze synthesis reports (timing, resource, II value)
-- Need to configure interface protocols (AXI4-Stream, M_AXI, s_axilite, etc.)
-- Need to select appropriate data types (arbitrary precision types, HLS-specific types)
-- Need to optimize DDR access and HBM bandwidth
+## 何时使用此技能
+- 需要编写或优化 C/C++ HLS 内核代码
+- 需要添加 pragma 优化指令（pipeline、unroll、dataflow、array_partition 等）
+- 需要配置综合约束文件（.cfg）
+- 需要运行 Vitis HLS 综合命令
+- 需要分析综合报告（时序、资源、II 值）
+- 需要配置接口协议（AXI4-Stream、M_AXI、s_axilite 等）
+- 需要选择适当的数据类型（任意精度类型、HLS 特定类型）
+- 需要优化 DDR 访问和 HBM 带宽
 
-## Workflow
-### 1. Project Initialization
-Confirm project structure and target device, create base directories:
+## 工作流程
+### 1. 项目初始化
+确认项目结构和目标器件，创建基础目录：
 ```bash
 mkdir -p <project>/src <project>/tb
 ```
 
-### 2. Code Development
-Write HLS kernel code, add pragma optimization instructions as needed, select appropriate data types and interface protocols.
+### 2. 代码开发
+编写 HLS 内核代码，根据需要添加 pragma 优化指令，选择适当的数据类型和接口协议。
 
-### 3. Configuration File
-Create `.cfg` configuration file, specify device, clock, interface, optimization and other parameters.
+### 3. 配置文件
+创建 `.cfg` 配置文件，指定器件、时钟、接口、优化和其他参数。
 
-### 4. Run Flow
-Execute synthesis flow:
-1. C simulation to verify functional correctness
-2. C synthesis to generate RTL
-3. C/RTL co-simulation to verify hardware functionality
-4. Export IP or Vitis kernel
+### 4. 运行流程
+执行综合流程：
+1. C 仿真验证功能正确性
+2. C 综合生成 RTL
+3. C/RTL 联合仿真验证硬件功能
+4. 导出 IP 或 Vitis 内核
 
-### 5. Report Analysis
-Check synthesis reports to confirm timing (WNS>0, TNS=0), II, and resource usage meet design requirements.
+### 5. 报告分析
+检查综合报告确认时序（WNS>0，TNS=0）、II 和资源使用满足设计要求。
 
-## Quick Reference
-### Core Commands
-| Task | Command |
-|------|---------|
-| Environment Setup | `source <Vitis_dir>/settings64.sh` |
-| Synthesis | `v++ -c --mode hls --config <config.cfg>` |
-| C Simulation | `vitis-run --mode hls --csim --config <config.cfg>` |
-| Synthesis | `vitis-run --mode hls --csynth --config <config.cfg>` |
-| Co-Simulation | `vitis-run --mode hls --cosim --config <config.cfg>` |
-| Export IP | `vitis-run --mode hls --package --config <config.cfg>` |
+## 快速参考
+### 核心命令
+| 任务 | 命令 |
+|------|------|
+| 环境设置 | `source <Vitis_dir>/settings64.sh` |
+| 综合 | `v++ -c --mode hls --config <config.cfg>` |
+| C 仿真 | `vitis-run --mode hls --csim --config <config.cfg>` |
+| 综合 | `vitis-run --mode hls --csynth --config <config.cfg>` |
+| 联合仿真 | `vitis-run --mode hls --cosim --config <config.cfg>` |
+| 导出 IP | `vitis-run --mode hls --package --config <config.cfg>` |
 
-### Common Pragmas
-| Optimization Type | Instruction Example |
-|-------------------|----------------------|
+### 常用 Pragmas
+| 优化类型 | 指令示例 |
+|----------|----------|
 | Pipeline | `#pragma HLS PIPELINE II=1` |
 | Loop Unroll | `#pragma HLS UNROLL factor=4` |
 | Array Partition | `#pragma HLS ARRAY_PARTITION variable=arr type=cyclic factor=2` |
 | Dataflow | `#pragma HLS DATAFLOW` |
 | Interface Configuration | `#pragma HLS INTERFACE mode=m_axi port=mem bundle=gmem` |
 
-### Core Configuration Parameters
-| Parameter | Description |
-|-----------|--------------|
-| `part=<part_number>` | Target device model |
-| `clock=<ns>` | Clock period (ns) |
-| `flow_target=<vivado/vitis>` | Target output type |
-| `syn.top=<function_name>` | Top-level function name |
-| `syn.file=<source_file>` | Source file path |
+### 核心配置参数
+| 参数 | 描述 |
+|------|------|
+| `part=<part_number>` | 目标器件型号 |
+| `clock=<ns>` | 时钟周期（ns）|
+| `flow_target=<vivado/vitis>` | 目标输出类型 |
+| `syn.top=<function_name>` | 顶层函数名称 |
+| `syn.file=<source_file>` | 源文件路径 |
 
-For complete syntax and parameter reference, see [REFERENCE.md](./REFERENCE.md). Reference implementation examples are available in the `examples/` directory - read these files first when users need coding patterns or best practices.
+完整语法和参数参考请参阅 [REFERENCE.md](./REFERENCE.md)。参考实现示例可在 `examples/` 目录中找到——当用户需要编码模式或最佳实践时，首先阅读这些文件。
 
-## Common Scenario Examples
-### 1. Pipeline Optimization Kernel
-Add pipeline optimization to loops to achieve II=1:
+## 常见场景示例
+### 1. Pipeline 优化内核
+对循环添加 pipeline 优化以实现 II=1：
 ```cpp
 void kernel(float A[32][32], float B[32][32], float C[32][32]) {
     #pragma HLS INTERFACE m_axi port=A bundle=gmem
@@ -93,15 +93,15 @@ void kernel(float A[32][32], float B[32][32], float C[32][32]) {
 }
 ```
 
-### 2. Array Partition Optimization
-Partition arrays to improve parallel access:
+### 2. Array Partition 优化
+分区数组以改善并行访问：
 ```cpp
 #pragma HLS ARRAY_PARTITION variable=input_data type=cyclic factor=4 dim=1
 #pragma HLS ARRAY_PARTITION variable=weights type=complete dim=1
 ```
 
-### 3. Dataflow Task Parallelism
-Implement multi-stage task parallelism:
+### 3. Dataflow 任务并行
+实现多阶段任务并行：
 ```cpp
 void top(hls::stream<int> &in, hls::stream<int> &out) {
     #pragma HLS DATAFLOW
@@ -115,8 +115,8 @@ void top(hls::stream<int> &in, hls::stream<int> &out) {
 }
 ```
 
-### 4. AXI4-Stream Interface
-Implement AXI4-Stream input and output:
+### 4. AXI4-Stream 接口
+实现 AXI4-Stream 输入和输出：
 ```cpp
 #include "hls_stream.h"
 
@@ -126,30 +126,30 @@ void axis_process(hls::stream<ap_int<32>> &in, hls::stream<ap_int<32>> &out) {
     #pragma HLS PIPELINE II=1
 
     ap_int<32> data = in.read();
-    // Data processing
+    // 数据处理
     out.write(data);
 }
 ```
 
-### 5. Fixed-Point Conversion
-Convert floating-point to fixed-point for performance optimization:
+### 5. 定点转换
+转换为定点以优化性能：
 ```cpp
 #include "ap_fixed.h"
-// ap_fixed<total_width, integer_bits, quantization_mode, overflow_mode>
+// ap_fixed<总宽度, 整数位, 量化模式, 溢出模式>
 typedef ap_fixed<16, 8, AP_RND, AP_SAT> fixed_t;
-fixed_t value = 1.5f; // Automatic quantization
+fixed_t value = 1.5f; // 自动量化
 ```
 
-## Related Skills
+## 相关技能
 
-### Post-Synthesis Flow
-- **vivado-impl**: Place and route optimization for HLS-generated IP
-- **vivado-analysis**: Timing report analysis and closure strategies
-- **vivado-constraints**: Add top-level timing and physical constraints
+### 综合后流程
+- **vivado-impl**：HLS 生成 IP 的布局布线优化
+- **vivado-analysis**：时序报告分析和收敛策略
+- **vivado-constraints**：添加顶层时序和物理约束
 
-### Simulation and Debug
-- **vivado-sim**: RTL functional and timing simulation
-- **vivado-debug**: ILA/VIO hardware debug configuration
+### 仿真和调试
+- **vivado-sim**：RTL 功能和时序仿真
+- **vivado-debug**：ILA/VIO 硬件调试配置
 
-### Automation
-- **vivado-tcl**: HLS IP integration and project automation scripts
+### 自动化
+- **vivado-tcl**：HLS IP 集成和项目自动化脚本

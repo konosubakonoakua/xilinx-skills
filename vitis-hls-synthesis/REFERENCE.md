@@ -1,40 +1,40 @@
-# Vitis HLS Synthesis Complete Reference Manual
+# Vitis HLS 综合完整参考手册
 
-## HLS Programming Model
+## HLS 编程模型
 
-### Task Semantics
-**Blocking vs Nonblocking**:
-- Blocking: `read()`, `write()` wait until data is available
-- Nonblocking: `read_nb()`, `write_nb()` return immediately with status flag
+### 任务语义
+**阻塞 vs 非阻塞**：
+- 阻塞：`read()`、`write()` 等待数据可用
+- 非阻塞：`read_nb()`、`write_nb()` 立即返回状态标志
 
-**Control-driven vs Data-driven**:
-- Control-driven: Triggered by control signals, suitable for state machines
-- Data-driven: Triggered by data availability, suitable for streaming pipelines
+**控制驱动 vs 数据驱动**：
+- 控制驱动：由控制信号触发，适用于状态机
+- 数据驱动：由数据可用性触发，适用于流式流水线
 
-### Design Paradigms
-**Programmable Logic**: Single control flow, algorithm-intensive applications
-**Producer-Consumer**: Main thread + worker threads, parallel processing
-**Streaming Data**: FIFO-connected task chains, dataflow processing
+### 设计范式
+**可编程逻辑**：单控制流，算法密集型应用
+**生产者-消费者**：主线程 + 工作线程，并行处理
+**流式数据**：FIFO 连接的任务链，数据流处理
 
-## Terminal Commands
-### Vitis Environment Setup
+## 终端命令
+### Vitis 环境设置
 ```bash
-# Set up Vitis environment
+# 设置 Vitis 环境
 source <Vitis_Installation_Directory>/settings64.sh
 
-# Launch Vitis IDE
+# 启动 Vitis IDE
 vitis -w <workspace>
 
-# Launch Vitis HLS standalone mode
+# 启动 Vitis HLS 独立模式
 vitis-hls
 ```
 
-### Synthesis Commands
+### 综合命令
 ```bash
-# Synthesize using configuration file
+# 使用配置文件综合
 v++ -c --mode hls --config <config_file.cfg>
 
-# Run individual flow steps
+# 运行单独流程步骤
 vitis-run --mode hls --csim --config <config_file>
 vitis-run --mode hls --csynth --config <config_file>
 vitis-run --mode hls --cosim --config <config_file>
@@ -42,176 +42,176 @@ vitis-run --mode hls --impl --config <config_file>
 vitis-run --mode hls --package --config <config_file>
 ```
 
-### Project Management
+### 项目管理
 ```bash
-# Create new project
+# 创建新项目
 mkdir -p <project_name>/src
 mkdir -p <project_name>/tb
 
-# Clean build artifacts
+# 清理构建产物
 rm -rf <project_name>/.Xil/
 rm -rf <project_name>/build/
 ```
 
-## Tcl Script Commands
+## Tcl 脚本命令
 ```tcl
-# Create/open project
+# 创建/打开项目
 open_project <project_name> -part <part_number>
 
-# Set top-level function
+# 设置顶层函数
 set_top <top_function_name>
 
-# Add source files
+# 添加源文件
 add_files src/kernel.cpp
 add_files -tb tb/testbench.cpp
 
-# C simulation
+# C 仿真
 csim_design -clean -O
 
-# Synthesis
+# 综合
 csynth_design
 
-# Co-simulation
+# 联合仿真
 cosim_design -tool xsim -trace_level all
 
-# Export IP
+# 导出 IP
 export_design -format ip_catalog -vendor xilinx.com -library hls -version 1.0
 
-# Close project
+# 关闭项目
 close_project
 ```
 
-## Configuration File Format (.cfg)
-### General Configuration
+## 配置文件格式（.cfg）
+### 常规配置
 ```ini
-# General Settings
+# 常规设置
 part=xcvu11p-flga2577-1-e
 clock=8
 clock_uncertainty=15%
 flow_target=vitis
 
-# Array partition configuration
+# 数组分区配置
 config_array_partition=throughput-driven
 
-# Loop unrolling tripcount threshold
+# 循环展开 tripcount 阈值
 config_tripcount_threshold=16
 
-# RTL configuration
+# RTL 配置
 config_rtl.reset_level=low
 config_rtl.reset_async=1
 config_rtl.fsm_encoding=onehot
 
-# Dataflow configuration
+# Dataflow 配置
 config_dataflow -depth=64
 config_dataflow -strict=1
 ```
 
-### HLS Configuration
+### HLS 配置
 ```ini
 [hls]
-# Source Files
+# 源文件
 syn.file=src/kernel.cpp
 syn.top=kernel
 
-# Testbench
+# 测试平台
 tb.file=tb/testbench.cpp
 
-# C Simulation Settings
+# C 仿真设置
 csim.O=true
 csim.clean=true
 csim.sanitize_address=true
 csim.sanitize_undefined=true
 
-# Co-Simulation Settings
+# 联合仿真设置
 cosim.O=true
 cosim.trace_level=port
 cosim.wave_debug=true
 cosim.enable_dataflow_profiling=true
 cosim.enable_tasks_profiling=true
 
-# Top-level function specification
+# 顶层函数规范
 syn.top=kernel_top
 ```
 
-### Interface Configuration
+### 接口配置
 ```ini
 [hls]
-# Clock enable
+# 时钟使能
 syn.interface.clock_enable=1
 
-# 64-bit addressing
+# 64 位寻址
 syn.interface.m_axi_addr64=1
 
-# Alignment byte size
+# 对齐字节大小
 syn.interface.m_axi_alignment_byte_size=64
 
-# Interface latency
+# 接口延迟
 syn.interface.m_axi_latency=21
 
-# Maximum bit width
+# 最大位宽
 syn.interface.m_axi_max_bitwidth=512
 
-# Automatic port width extension
+# 自动端口位宽扩展
 syn.interface.m_axi_max_widen_bitwidth=512
 
-# Number of outstanding read requests
+# Outstanding 读请求数
 syn.interface.m_axi_num_read_outstanding=16
 
-# Number of outstanding write requests
+# Outstanding 写请求数
 syn.interface.m_axi_num_write_outstanding=16
 
-# Maximum read burst length
+# 最大读突发长度
 syn.interface.m_axi_max_read_burst_length=16
 
-# Maximum write burst length
+# 最大写突发长度
 syn.interface.m_axi_max_write_burst_length=16
 
-# Offset mechanism
+# 偏移机制
 syn.interface.m_axi_offset=slave
 
-# Mailbox functionality
+# 邮箱功能
 syn.interface.s_axilite_mailbox=both
 
-# Automatically create maximum ports
+# 自动创建最大端口
 syn.interface.m_axi_auto_max_ports=false
 
-# Automatic ID channel
+# 自动 ID 通道
 syn.interface.m_axi_auto_id_channel=true
 
-# Buffer implementation
+# 缓冲实现
 syn.interface.m_axi_buffer_impl=block_ram
 ```
 
-### Directive Configuration (Alternative to Source Pragmas)
+### 指令配置（源 Pragmas 的替代）
 ```ini
 [hls]
-# Array partition
+# 数组分区
 syn.directive.array_partition=dct_2d.in_block type=cyclic factor=8 dim=1
 
-# Function inlining
+# 函数内联
 syn.directive.inline=DES10<SIZE,RATE>::calcRUN recursive
 
 # Pipeline
 syn.directive.pipeline=kernel.compute_loop II=1 rewind
 
-# Loop unroll
+# 循环展开
 syn.directive.unroll=kernel.process_loop factor=4
 
 # Dataflow
 syn.directive.dataflow=kernel.top
 
-# Operation binding
+# 操作绑定
 syn.directive.bind_op=* impl=dsp latency=3
 ```
 
-### Debug Settings
+### 调试设置
 ```ini
 [hls]
-# Enable debugging
+# 启用调试
 syn.debug.enable=1
 syn.debug.directory=debug
 
-# RTL Settings
+# RTL 设置
 syn.rtl.reset=state
 syn.rtl.reset_async=0
 syn.rtl.reset_level=high
@@ -219,7 +219,7 @@ syn.rtl.fsm_encoding=gray
 syn.rtl.deadlock_detection=hw
 ```
 
-### Vivado Implementation
+### Vivado 实现
 ```ini
 [hls]
 vivado.flow=impl
@@ -228,18 +228,18 @@ vivado.optimization_level=2
 vivado.report_level=1
 ```
 
-### Operator Binding
+### 操作符绑定
 ```ini
 [hls]
-# Implement multipliers using DSP
+# 使用 DSP 实现乘法器
 syn.op=mul impl=dsp
 
-# Implement adders using Fabric with 6 cycle latency
+# 使用 Fabric 实现加法器并具有 6 周期延迟
 syn.op=add impl=fabric latency=6
 ```
 
-## Pragma Optimization Instructions
-### Conditional Optimization
+## Pragma 优化指令
+### 条件优化
 ```cpp
 #pragma HLS if (OPT == 1) PIPELINE II=1
 #pragma HLS if (OPT == 2) UNROLL factor=16
@@ -257,7 +257,7 @@ syn.op=add impl=fabric latency=6
 
 ### UNROLL
 ```cpp
-#pragma HLS UNROLL  // Full unroll
+#pragma HLS UNROLL  // 完全展开
 #pragma HLS UNROLL factor=4
 #pragma HLS UNROLL skip_exit_check
 #pragma HLS UNROLL off
@@ -363,31 +363,31 @@ hls::stream<int, 64> fifo_with_depth;
 #pragma HLS INTERFACE mode=axis register_mode=reverse port=in
 #pragma HLS INTERFACE mode=axis register_mode=off port=in
 
-// M_AXI burst optimization configuration
+// M_AXI 突发优化配置
 #pragma HLS INTERFACE mode=m_axi port=arr offset=slave bundle=gmem0
 #pragma HLS INTERFACE mode=m_axi port=arr offset=direct bundle=gmem0
 #pragma HLS INTERFACE mode=m_axi port=arr offset=off bundle=gmem0
 #pragma HLS INTERFACE mode=m_axi port=arr addr64=1
 #pragma HLS INTERFACE mode=m_axi port=arr latency=100
-#pragma HLS INTERFACE mode=m_axi port=arr num_read_outstanding=16  // Improve concurrency
+#pragma HLS INTERFACE mode=m_axi port=arr num_read_outstanding=16  // 提高并发性
 #pragma HLS INTERFACE mode=m_axi port=arr num_write_outstanding=16
-#pragma HLS INTERFACE mode=m_axi port=arr max_read_burst_length=256  // Increase burst length
+#pragma HLS INTERFACE mode=m_axi port=arr max_read_burst_length=256  // 增加突发长度
 #pragma HLS INTERFACE mode=m_axi port=arr max_write_burst_length=256
 #pragma HLS INTERFACE mode=m_axi port=arr bundle=gmem0 channel=0
-#pragma HLS INTERFACE mode=m_axi port=arr max_widen_bitwidth=512  // Automatic width extension
+#pragma HLS INTERFACE mode=m_axi port=arr max_widen_bitwidth=512  // 自动位宽扩展
 
 // S_AXILITE
 #pragma HLS INTERFACE mode=s_axilite port=ctrl bundle=control
 #pragma HLS INTERFACE mode=s_axilite port=ctrl clock=AXI_clk1
 #pragma HLS INTERFACE s_axilite port=return autorestart
 
-// Control protocols
-#pragma HLS INTERFACE mode=ap_ctrl_none port=return      // No control signals, free-running
-#pragma HLS INTERFACE mode=ap_ctrl_hs port=return        // Handshake control (default)
-#pragma HLS INTERFACE mode=ap_ctrl_hs port=return autorestart  // Auto-restart after completion
-#pragma HLS INTERFACE mode=ap_ctrl_chain port=return     // Chain control for dataflow
+// 控制协议
+#pragma HLS INTERFACE mode=ap_ctrl_none port=return      // 无控制信号，连续运行
+#pragma HLS INTERFACE mode=ap_ctrl_hs port=return        // 握手控制（默认）
+#pragma HLS INTERFACE mode=ap_ctrl_hs port=return autorestart  // 完成后自动重启
+#pragma HLS INTERFACE mode=ap_ctrl_chain port=return     // Dataflow 的链控制
 
-// Simple interfaces
+// 简单接口
 #pragma HLS INTERFACE mode=ap_vld register port=out_data
 #pragma HLS INTERFACE mode=ap_hs port=in_data
 #pragma HLS INTERFACE mode=ap_fifo port=fifo_in
@@ -395,17 +395,17 @@ hls::stream<int, 64> fifo_with_depth;
 #pragma HLS INTERFACE mode=ap_none port=simple_in
 ```
 
-#### Control Protocol Details
-- **ap_ctrl_none**: No control signals, kernel runs continuously. Use for streaming designs.
-- **ap_ctrl_hs**: Standard handshake with ap_start, ap_done, ap_idle, ap_ready. Default for most designs.
-- **ap_ctrl_chain**: Chain control for dataflow regions, enables task-level pipelining.
-- **autorestart**: Kernel automatically restarts after completion without software intervention.
+#### 控制协议详情
+- **ap_ctrl_none**：无控制信号，内核连续运行。用于流式设计。
+- **ap_ctrl_hs**：带 ap_start、ap_done、ap_idle、ap_ready 的标准握手。大多数设计的默认设置。
+- **ap_ctrl_chain**：Dataflow 区域的链控制，启用任务级流水线。
+- **autorestart**：内核完成后自动重启，无需软件干预。
 
-#### M_AXI Burst Optimization Tips
-- Increase `max_read_burst_length` and `max_write_burst_length` to 64/128/256 to improve burst transmission efficiency
-- Increase `num_read_outstanding` and `num_write_outstanding` to 16/32 to support more concurrent requests
-- Use `bundle` parameter to assign different interfaces to independent AXI ports for parallel access
-- Use `max_widen_bitwidth` to automatically extend data width and improve bus utilization
+#### M_AXI 突发优化提示
+- 增加 `max_read_burst_length` 和 `max_write_burst_length` 到 64/128/256 以提高突发传输效率
+- 增加 `num_read_outstanding` 和 `num_write_outstanding` 到 16/32 以支持更多并发请求
+- 使用 `bundle` 参数将不同接口分配到独立 AXI 端口以实现并行访问
+- 使用 `max_widen_bitwidth` 自动扩展数据位宽以提高总线利用率
 
 ### LATENCY
 ```cpp
@@ -415,17 +415,17 @@ hls::stream<int, 64> fifo_with_depth;
 
 ### PERFORMANCE
 ```cpp
-#pragma HLS PERFORMANCE target_ti=1  // Target initiation interval (cycles)
-#pragma HLS PERFORMANCE target_ti=16.7ms  // Supports time units: ms/us/ns
-#pragma HLS PERFORMANCE target_tl=1000 // Target latency (cycles)
+#pragma HLS PERFORMANCE target_ti=1  // 目标启动间隔（周期）
+#pragma HLS PERFORMANCE target_ti=16.7ms  // 支持时间单位：ms/us/ns
+#pragma HLS PERFORMANCE target_tl=1000 // 目标延迟（周期）
 #pragma HLS PERFORMANCE target_ti=1 loop=compute_loop
 ```
 
 ### ALLOCATION
 ```cpp
 #pragma HLS ALLOCATION function instances=func_name limit=2
-#pragma HLS ALLOCATION operation instances=mul limit=256  // Maximum 256 multipliers
-#pragma HLS ALLOCATION operation instances=add limit=128  // Maximum 128 adders
+#pragma HLS ALLOCATION operation instances=mul limit=256  // 最多 256 个乘法器
+#pragma HLS ALLOCATION operation instances=add limit=128  // 最多 128 个加法器
 ```
 
 ### BIND_OP
@@ -484,232 +484,232 @@ hls::stream<int, 64> fifo_with_depth;
 #pragma HLS DEPENDENCE variable=arr type=intra false
 ```
 
-## Data Types
-### Standard C/C++ Types
+## 数据类型
+### 标准 C/C++ 类型
 ```cpp
-// Signed types
+// 有符号类型
 char, short, int, long, long long
 
-// Unsigned types
+// 无符号类型
 unsigned char, unsigned short, unsigned int, unsigned long, unsigned long long
 
-// Exact width types (requires #include <stdint.h>)
+// 精确宽度类型（需要 #include <stdint.h>）
 int8_t, int16_t, int32_t, int64_t
 uint8_t, uint16_t, uint32_t, uint64_t
 
-// Floating point types
-float, double  // Partial IEEE-754 compatible
+// 浮点类型
+float, double  // 部分 IEEE-754 兼容
 ```
 
-### Arbitrary Precision Integers
+### 任意精度整数
 ```cpp
 #include "ap_int.h"
 
-ap_int<32> signed_32bit;      // Signed 32-bit
-ap_uint<16> unsigned_16bit;   // Unsigned 16-bit
-ap_int<1024> wide_int;        // Maximum 4096 bits (requires AP_INT_MAX_W definition)
+ap_int<32> signed_32bit;      // 有符号 32 位
+ap_uint<16> unsigned_16bit;   // 无符号 16 位
+ap_int<1024> wide_int;        // 最大 4096 位（需要 AP_INT_MAX_W 定义）
 
-// Override maximum width
+// 覆盖最大宽度
 #define AP_INT_MAX_W 4096
 #include "ap_int.h"
 ap_int<4096> very_wide_var;
 ```
 
-### Arbitrary Precision Fixed-Point
+### 任意精度定点
 ```cpp
 #include "ap_fixed.h"
 
 // ap_fixed<W, I, Q, O, N>
-// W: Total word length, I: Integer bits (including sign bit)
-// Q: Quantization mode, O: Overflow mode, N: Saturation bits
-ap_fixed<16, 8> q16_8;  // Default: AP_TRN (truncation), AP_WRAP (wrap-around)
+// W: 总字长，I: 整数位数（包括符号位）
+// Q: 量化模式，O: 溢出模式，N: 饱和位
+ap_fixed<16, 8> q16_8;  // 默认：AP_TRN（截断），AP_WRAP（环绕）
 
-// Specify quantization mode
-ap_fixed<16, 8, AP_RND> round_plus_inf;           // Round to +infinity
-ap_fixed<16, 8, AP_RND_ZERO> round_zero;          // Round to zero
-ap_fixed<16, 8, AP_RND_INF> round_inf;            // Round to infinity
-ap_fixed<16, 8, AP_RND_CONV> round_conv;          // Convergent rounding
-ap_fixed<16, 8, AP_TRN_ZERO> trunc_zero;          // Truncate to zero
+// 指定量化模式
+ap_fixed<16, 8, AP_RND> round_plus_inf;           // 向正无穷舍入
+ap_fixed<16, 8, AP_RND_ZERO> round_zero;          // 向零舍入
+ap_fixed<16, 8, AP_RND_INF> round_inf;            // 向无穷舍入
+ap_fixed<16, 8, AP_RND_CONV> round_conv;          // 收敛舍入
+ap_fixed<16, 8, AP_TRN_ZERO> trunc_zero;          // 截断到零
 
-// Specify overflow mode
-ap_fixed<16, 8, AP_RND, AP_SAT> sat_mode;         // Saturate
-ap_fixed<16, 8, AP_RND, AP_SAT_SYM> sat_sym;      // Symmetric saturate
-ap_fixed<16, 8, AP_RND, AP_SAT_ZERO> sat_zero;    // Saturate to zero
-ap_fixed<16, 8, AP_RND, AP_WRAP_SM> wrap_sm;      // Sign-magnitude wrap
+// 指定溢出模式
+ap_fixed<16, 8, AP_RND, AP_SAT> sat_mode;         // 饱和
+ap_fixed<16, 8, AP_RND, AP_SAT_SYM> sat_sym;      // 对称饱和
+ap_fixed<16, 8, AP_RND, AP_SAT_ZERO> sat_zero;    // 饱和到零
+ap_fixed<16, 8, AP_RND, AP_WRAP_SM> wrap_sm;      // 符号幅度环绕
 
-// Unsigned fixed-point
+// 无符号定点
 ap_ufixed<16, 8> unsigned_fixed;
 ```
 
-### Arbitrary Precision Floating-Point
+### 任意精度浮点
 ```cpp
 #include "ap_float.h"
 
-// ap_float<W, E> - W: Total bit width, E: Exponent bit width
-ap_float<32, 8> fp32;    // Equivalent to float
-ap_float<64, 11> fp64;   // Equivalent to double
-ap_float<16, 5> fp16;    // Equivalent to half
-ap_float<16, 8> bf16;    // Equivalent to bfloat16
-ap_float<19, 8> tf32;    // Equivalent to TensorFloat32
+// ap_float<W, E> - W: 总位宽，E: 指数位宽
+ap_float<32, 8> fp32;    // 等价于 float
+ap_float<64, 11> fp64;   // 等价于 double
+ap_float<16, 5> fp16;    // 等价于 half
+ap_float<16, 8> bf16;    // 等价于 bfloat16
+ap_float<19, 8> tf32;    // 等价于 TensorFloat32
 ```
 
-### HLS Vector (SIMD)
+### HLS 向量（SIMD）
 ```cpp
 #include "hls_vector.h"
 
-hls::vector<float, 4> vec4;  // 4-element float vector
+hls::vector<float, 4> vec4;  // 4 元素浮点向量
 typedef hls::vector<int, 8> t_int8Vec;
 
 void processVec(hls::stream<t_int8Vec> &in, hls::stream<t_int8Vec> &out) {
     #pragma HLS PIPELINE II=1
     t_int8Vec a = in.read();
     t_int8Vec b = in.read();
-    t_int8Vec c = a * b;  // SIMD parallel operation
+    t_int8Vec c = a * b;  // SIMD 并行操作
     out.write(c);
 }
 ```
 
-### Burst Maxi Interface Type
-For optimizing AXI burst access, automatically handling burst transmission alignment and length:
+### 突发 Maxi 接口类型
+用于优化 AXI 突发访问，自动处理突发传输对齐和长度：
 ```cpp
 #include "hls_burst_maxi.h"
 
-// Define burst_maxi interface
+// 定义 burst_maxi 接口
 hls::burst_maxi<int> mem_port;
 
-// Function parameter example
+// 函数参数示例
 void dut(hls::burst_maxi<int> A, hls::burst_maxi<int> B);
 ```
-- Only valid in C simulation model, design and test bench must be stored in separate files
-- Automatically optimizes burst transmission efficiency, no need to manually manage address alignment
+- 仅在 C 仿真模型中有效，设计和测试平台必须存储在单独文件中
+- 自动优化突发传输效率，无需手动管理地址对齐
 
-## Synthesis Report Analysis
-### Key Metrics
-#### Timing Report
-- **Clock Period**: Target clock period (ns)
-- **Clock Uncertainty**: Clock jitter and skew
-- **Effective Period**: Clock period - uncertainty
-- **WNS (Worst Negative Slack)**: Worst timing margin, should be > 0
-- **TNS (Total Negative Slack)**: Total timing margin, should be = 0
+## 综合报告分析
+### 关键指标
+#### 时序报告
+- **时钟周期**：目标时钟周期（ns）
+- **时钟不确定性**：时钟抖动和 skew
+- **有效周期**：时钟周期 - 不确定性
+- **WNS（最差负 Slack）**：最差时序裕量，应 > 0
+- **TNS（总负 Slack）**：总时序裕量，应 = 0
 
-#### Performance Report
-- **Latency**: Execution delay (number of cycles)
-- **II (Initiation Interval)**: Interval between consecutive start of operations
-- **Throughput**: Throughput = 1/II
+#### 性能报告
+- **延迟**：执行延迟（周期数）
+- **II（启动间隔）**：连续启动操作之间的间隔
+- **吞吐量**：吞吐量 = 1/II
 
-#### Resource Report
-- **LUT**: Look-up table usage
-- **FF**: Flip-flop usage
-- **BRAM**: Block RAM usage
-- **URAM**: Ultra RAM usage
-- **DSP**: DSP slice usage
+#### 资源报告
+- **LUT**：查找表使用
+- **FF**：触发器使用
+- **BRAM**：Block RAM 使用
+- **URAM**：Ultra RAM 使用
+- **DSP**：DSP slice 使用
 
-### Common Commands
+### 常用命令
 ```bash
-# View synthesis report
+# 查看综合报告
 cat <project_dir>/build/kernel/syn/report/kernel_csynth.rpt
 
-# View timing report
+# 查看时序报告
 cat <project_dir>/build/kernel/syn/report/kernel_timing.rpt
 
-# View resource usage
+# 查看资源使用
 cat <project_dir>/build/kernel/syn/report/kernel_resource.rpt
 ```
 
-## Reference Examples
-The `examples/` directory contains official AMD Vitis HLS reference implementations organized into three categories: Design Tutorials (end-to-end applications), Feature Tutorials (specific optimization techniques), and Introductory Examples (basic feature demonstrations). When users need coding patterns, implementation examples, or best practices, read the corresponding example files first.
+## 参考示例
+`examples/` 目录包含官方 AMD Vitis HLS 参考实现，分为三类：设计教程（端到端应用）、功能教程（特定优化技术）和入门示例（基本功能演示）。当用户需要编码模式、实现示例或最佳实践时，首先阅读相应的示例文件。
 
-### Directory Structure
+### 目录结构
 ```
 examples/
-├── Design_Tutorials/              # End-to-end application design tutorials
-│   └── 02-Beamformer/              # 5G massive MIMO beamformer implementation
-│       ├── reference_files/        # Complete synthesis files (source, header, testbench)
-│       ├── project.cfg             # HLS synthesis configuration file
-│       ├── Makefile                # Build script for synthesis/ simulation
-│       └── README.md               # Detailed tutorial documentation
-├── Feature_Tutorials/              # Specific HLS feature and optimization tutorials
-│   └── 02-Beamformer_Analysis/     # Performance analysis and optimization for beamformer
-│       ├── reference_files/        # Optimized implementation files
-│       ├── project.py              # Project configuration script
-│       └── README.md               # Optimization technique documentation
-└── Introductory_Examples/          # Basic feature and optimization examples
-    ├── Array/                      # Array optimization techniques (partition, reshape, etc.)
-    ├── DSP/                        # DSP kernel implementations (FIR, FFT, filters)
-    ├── Interface/                  # Interface protocol examples (AXI, ap_fifo, etc.)
-    ├── Migration/                  # Code migration guides from previous HLS versions
-    ├── Misc/                       # Miscellaneous common patterns
-    ├── Modeling/                   # Algorithmic modeling best practices
-    ├── Pipelining/                 # Loop and function pipelining examples
-    └── Task_level_Parallelism/     # Dataflow and task-level parallelism examples
+├── Design_Tutorials/              # 端到端应用设计教程
+│   └── 02-Beamformer/              # 5G 大规模 MIMO 波束赋形实现
+│       ├── reference_files/        # 完整综合文件（源、头、测试平台）
+│       ├── project.cfg             # HLS 综合配置文件
+│       ├── Makefile                # 综合/仿真构建脚本
+│       └── README.md               # 详细教程文档
+├── Feature_Tutorials/              # 特定 HLS 功能和优化教程
+│   └── 02-Beamformer_Analysis/     # 波束赋形性能分析和优化
+│       ├── reference_files        # 优化实现文件
+│       ├── project.py             # 项目配置脚本
+│       └── README.md               # 优化技术文档
+└── Introductory_Examples/          # 基本功能和优化示例
+    ├── Array/                      # 数组优化技术（分区、重塑等）
+    ├── DSP/                        # DSP 内核实现（FIR、FFT、滤波器）
+    ├── Interface/                  # 接口协议示例（AXI、ap_fifo 等）
+    ├── Migration/                  # 从先前 HLS 版本的代码迁移指南
+    ├── Misc/                       # 各种常见模式
+    ├── Modeling/                   # 算法建模最佳实践
+    ├── Pipelining/                # 循环和函数流水线及 II 优化示例
+    └── Task_level_Parallelism/     # Dataflow 和任务级并行示例
 ```
 
-### Tutorial Descriptions
-#### Design Tutorials
-| Tutorial | Description | Key Learning Points |
-|----------|-------------|----------------------|
-| **02-Beamformer** | Complete implementation of a 5G massive MIMO beamforming kernel using QR decomposition | Full HLS design flow, array partitioning, loop optimization, complex arithmetic implementation, interface configuration |
+### 教程描述
+#### 设计教程
+| 教程 | 描述 | 关键学习点 |
+|------|------|------------|
+| **02-Beamformer** | 使用 QR 分解的 5G 大规模 MIMO 波束赋形内核的完整实现 | 完整 HLS 设计流程、数组分区、循环优化、复数算术实现、接口配置 |
 
-#### Feature Tutorials
-| Tutorial | Description | Key Learning Points |
-|----------|-------------|----------------------|
-| **02-Beamformer_Analysis** | Performance analysis and optimization of the beamformer design | Design space exploration, bottleneck identification, performance vs resource tradeoffs, advanced optimization techniques |
+#### 功能教程
+| 教程 | 描述 | 关键学习点 |
+|------|------|------------|
+| **02-Beamformer_Analysis** | 波束赋形设计的性能分析和优化 | 设计空间探索、瓶颈识别、性能 vs 资源权衡、高级优化技术 |
 
-#### Introductory Examples (By Category)
-| Category | Description | Common Use Cases |
-|----------|-------------|-------------------|
-| **Array** | Array optimization techniques including partitioning, reshaping, and memory interface optimization | When working with large arrays, memory bottlenecks, parallel data access |
-| **DSP** | Digital signal processing kernel implementations (FIR filters, FFT, matrix operations) | Implementing signal processing algorithms, DSP resource utilization optimization |
-| **Interface** | All interface protocol examples (AXI4-Stream, M_AXI, S_AXILITE, ap_fifo, ap_memory) | Configuring design interfaces, integrating with other FPGA components |
-| **Pipelining** | Loop and function pipelining examples with II optimization techniques | Achieving high throughput, minimizing initiation interval (II) |
-| **Task_level_Parallelism** | Dataflow architecture and task-level parallelism implementation | Building multi-stage pipelines, increasing design throughput via parallel execution |
-| **Modeling** | Algorithmic modeling best practices for HLS synthesis | Writing C/C++ code that maps efficiently to hardware |
-| **Migration** | Code migration guides between different Vitis HLS versions | Porting existing HLS designs to newer tool versions |
+#### 入门示例（按类别）
+| 类别 | 描述 | 常见用例 |
+|------|------|----------|
+| **Array** | 数组优化技术包括分区、重塑和内存接口优化 | 处理大数组、内存瓶颈、并行数据访问 |
+| **DSP** | 数字信号处理内核实现（FIR 滤波器、FFT、矩阵运算）| 实现信号处理算法、DSP 资源利用优化 |
+| **Interface** | 所有接口协议示例（AXI4-Stream、M_AXI、S_AXILITE、ap_fifo、ap_memory）| 配置设计接口、与其他 FPGA 组件集成 |
+| **Pipelining** | 循环和函数流水线及 II 优化技术示例 | 实现高吞吐量、最小化启动间隔（II）|
+| **Task_level_Parallelism** | Dataflow 架构和任务级并行实现 | 构建多阶段流水线、通过并行执行提高设计吞吐量 |
+| **Modeling** | HLS 综合的算法建模最佳实践 | 编写高效映射到硬件的 C/C++ 代码 |
+| **Migration** | 不同 Vitis HLS 版本之间的代码迁移指南 | 将现有 HLS 设计移植到更新的工具版本 |
 
-### Key Best Practices from Official Examples
-1. **Interface Optimization**: Use `ARRAY_RESHAPE` on input ports to maximize memory bandwidth
-2. **Parallel Access**: Use `ARRAY_PARTITION` on internal arrays for full parallel access
-3. **Loop Optimization**: Specify `loop_tripcount` for known loop bounds to improve optimization results
-4. **Performance Tuning**: Combine `PIPELINE II=1` with partial `UNROLL` for balanced performance and resource usage
-5. **Code Organization**: Extract complex operations into helper functions for better code organization and optimization
-6. **Configurable Design**: Use compile-time parameters for configurable unroll factors and array dimensions
-7. **Project Structure**: Use standard project structure with separate source, testbench, and configuration files for reproducible builds
+### 官方示例的最佳实践
+1. **接口优化**：在输入端口使用 `ARRAY_RESHAPE` 以最大化内存带宽
+2. **并行访问**：在内部数组上使用 `ARRAY_PARTITION` 以实现完全并行访问
+3. **循环优化**：为已知循环边界指定 `loop_tripcount` 以改善优化结果
+4. **性能调优**：结合 `PIPELINE II=1` 与部分 `UNROLL` 以平衡性能和资源使用
+5. **代码组织**：将复杂操作提取到辅助函数以获得更好的代码组织和优化
+6. **可配置设计**：使用编译时参数以实现可配置的展开因子和数组维度
+7. **项目结构**：使用标准项目结构，包含单独的源、测试平台和配置文件以实现可重现构建
 
 ---
 
-## Unsupported C/C++ Constructs
+## 不支持的 C/C++ 构造
 
-## Optimization Strategies
+## 优化策略
 
-### II Optimization
-1. Identify bottleneck: Check Schedule Viewer
-2. Resolve dependencies: Use DEPENDENCE pragma
-3. Increase resources: Use ALLOCATION pragma
-4. Adjust pipeline style: Try flp/frp/stp options
+### II 优化
+1. 识别瓶颈：检查 Schedule Viewer
+2. 解决依赖：使用 DEPENDENCE pragma
+3. 增加资源：使用 ALLOCATION pragma
+4. 调整流水线样式：尝试 flp/frp/stp 选项
 
-### Memory Bandwidth Optimization
-1. Use burst_maxi interface for efficient burst access
-2. Increase max_read/write_burst_length to 64/128/256
-3. Increase num_read/write_outstanding to 16/32
-4. Use ARRAY_PARTITION for parallel access
+### 内存带宽优化
+1. 使用 burst_maxi 接口进行高效突发访问
+2. 增加 max_read/write_burst_length 到 64/128/256
+3. 增加 num_read/write_outstanding 到 16/32
+4. 使用 ARRAY_PARTITION 实现并行访问
 
-### Resource Balancing
-1. DSP vs Fabric: BIND_OP to select implementation
-2. BRAM vs URAM: BIND_STORAGE to select memory type
-3. Area vs Performance: ALLOCATION to limit resource usage
+### 资源平衡
+1. DSP vs Fabric：BIND_OP 选择实现
+2. BRAM vs URAM：BIND_STORAGE 选择内存类型
+3. Area vs Performance：ALLOCATION 限制资源使用
 
-## Vitis Kernel Flow
+## Vitis 内核流程
 
-### Flow Target Differences
-- `flow_target=vitis`: Generate Vitis acceleration kernel (.xo)
-- `flow_target=vivado`: Generate Vivado IP Catalog IP
+### 流程目标差异
+- `flow_target=vitis`：生成 Vitis 加速内核（.xo）
+- `flow_target=vivado`：生成 Vivado IP Catalog IP
 
-### Vitis Kernel Requirements
-- Top function must use `extern "C"` declaration
-- Interfaces must use m_axi or axis protocols
-- Supports XRT (Xilinx Runtime) management
+### Vitis 内核要求
+- 顶层函数必须使用 `extern "C"` 声明
+- 接口必须使用 m_axi 或 axis 协议
+- 支持 XRT（Xilinx Runtime）管理
 
-### Packaging Configuration
+### 打包配置
 ```ini
 [hls]
 syn.file=kernel.cpp
@@ -722,24 +722,24 @@ package.library=kernel
 package.version=1.0
 ```
 
-## Unsupported C/C++ Constructs
-### System Calls
+## 不支持的 C/C++ 构造
+### 系统调用
 ```cpp
-// Not synthesizable
+// 不可综合
 printf(), fprintf(), getc(), time(), sleep()
 
-// Solution: Use __SYNTHESIS__ macro to exclude
+// 解决方案：使用 __SYNTHESIS__ 宏排除
 #ifndef __SYNTHESIS__
     printf("Debug: %d\n", value);
 #endif
 ```
 
-### Dynamic Memory
+### 动态内存
 ```cpp
-// Not synthesizable
+// 不可综合
 malloc(), alloc(), free(), new, delete
 
-// Solution: Use fixed-size arrays
+// 解决方案：使用固定大小数组
 #ifdef NO_SYNTH
     int* arr = malloc(64 * sizeof(int));
 #else
@@ -748,15 +748,15 @@ malloc(), alloc(), free(), new, delete
 #endif
 ```
 
-### Recursive Functions
+### 递归函数
 ```cpp
-// Direct recursion not supported
+// 不支持直接递归
 unsigned foo(unsigned n) {
     if (n == 0) return 1;
-    return foo(n-1);  // Error!
+    return foo(n-1);  // 错误！
 }
 
-// Solution: Implement tail recursion using templates
+// 解决方案：使用模板实现尾递归
 template<int N>
 struct fib {
     static int compute() { return fib<N-1>::compute() + fib<N-2>::compute(); }

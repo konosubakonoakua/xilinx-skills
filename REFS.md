@@ -1,0 +1,9 @@
+- https://github.com/QingquanYao/xilinx-skill
+- https://github.com/extraordinary6/SiFlowAgent
+- https://github.com/lansongfu/verilator-lint
+- https://github.com/Aryaman9999/open-verifier
+- https://github.com/babyworm/rtl-agent-team
+- https://github.com/bjwanneng/veriflow-cc
+- https://github.com/bjwanneng/verilog-generator
+- https://github.com/bjwanneng/vivado-design-assist
+- https://github.com/chuanseng-ng/digital-chip-design-agents/tree/master

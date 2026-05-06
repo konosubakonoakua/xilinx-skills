@@ -88,7 +88,7 @@ xilinx-skills 是一套面向 AMD Vivado 和 Vitis FPGA 工作的引导式技能
 
 好的约束帮助工具理解您的真实硬件设置。
 
-### ⏱️ timing-analysis
+### ⏱️ vivado-analysis
 
 此技能涵盖实现后的时序检查。
 
@@ -117,7 +117,7 @@ xilinx-skills 是一套面向 AMD Vivado 和 Vitis FPGA 工作的引导式技能
 
 此技能支持稳定且可读的硬件设计。
 
-### 🔬 sim
+### 🔬 vivado-sim
 
 此技能涵盖整个流程中的仿真。
 
@@ -131,7 +131,7 @@ xilinx-skills 是一套面向 AMD Vivado 和 Vitis FPGA 工作的引导式技能
 
 仿真有助于尽早发现问题。
 
-### 🧪 tcl-automation
+### 🧪 vivado-tcl
 
 此技能涵盖整个流程中的 TCL 使用。
 
@@ -181,18 +181,6 @@ xilinx-skills 是一套面向 AMD Vivado 和 Vitis FPGA 工作的引导式技能
 - 如果您的设计构建但不满足速度要求，使用 **timing-analysis**
 - 如果板的表现不符合预期，使用 **sim** 和 **programming-debug**
 - 如果您想要可重复的设置，使用 **tcl-automation**
-
-## 📁 建议的文件夹设置
-
-您可以使用如下简单布局保存文件：
-
-- `Downloads` 用于发布文件
-- `FPGA-Agent-skills` 用于提取的项目
-- `Projects` 用于您的 Vivado 和 Vitis 工作
-- `Reports` 用于时序和综合报告
-- `Debug` 用于测试文件和笔记
-
-干净的文件夹布局使您以后更容易找到您的工作。
 
 ## 🛠️ 常见用例
 

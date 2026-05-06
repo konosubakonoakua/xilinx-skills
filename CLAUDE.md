@@ -61,6 +61,7 @@ All skills cite specific AMD UG (User Guide) document numbers and versions, e.g.
 - `vivado-tcl` — TCL scripting and automation
 - `vivado-debug` — Hardware debug with ILA/VIO (UG908)
 - `pynq` — PYNQ image building for custom boards
+- `petalinux` — PetaLinux embedded Linux build for Zynq/MPSoC/Versal
 
 **Slim skills** (SKILL.md only, no REFERENCE.md):
 - `axion-hdl` — AXI4-Lite register generator from YAML/TOML
